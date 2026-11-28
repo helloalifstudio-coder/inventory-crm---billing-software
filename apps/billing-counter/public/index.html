@@ -1757,7 +1757,7 @@
             <img src="/assets/app_icon.png" alt="App Icon" />
             <h2 style="font-size:1.2rem;margin-bottom:4px;color:#0A0A0A;">Showroom Access PIN</h2>
             <p style="font-size:0.86rem;color:#64748B;margin-bottom:16px;">Enter Owner PIN or Staff Counter PIN to unlock.</p>
-            <input type="password" id="login-pin-input" class="input mono" style="width:100%;height:40px;font-size:1.1rem;text-align:center;letter-spacing:4px;margin-bottom:10px;" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢" onkeydown="if(event.key==='Enter') submitPinLogin()" />
+            <input type="password" id="login-pin-input" class="input mono" style="width:100%;height:40px;font-size:1.1rem;text-align:center;letter-spacing:4px;margin-bottom:10px;" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" onkeydown="if(event.key==='Enter') submitPinLogin()" />
             <div id="login-pin-error" style="color:#B91C1C;font-size:0.84rem;margin-bottom:10px;display:none;"></div>
             <button type="button" class="btn btn-primary" style="width:100%;height:38px;font-size:0.96rem;" onclick="submitPinLogin()">Unlock Workspace</button>
         </div>
@@ -1774,6 +1774,10 @@
                                                 <header class="topbar" style="height:48px;">
                 <div class="topbar-title" id="topbar-title" style="font-size:1.12rem;font-weight:700;">Billing Counter</div>
                 <div class="topbar-actions" id="topbar-context-actions" style="display:flex;align-items:center;gap:8px;-webkit-app-region:no-drag;">
+                    <button type="button" class="pos-cmd-btn" onclick="openSystemSetupWizard()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <span>Setup Wizard</span>
+                    </button>
                     <button type="button" class="pos-cmd-btn" onclick="openRetailOpsModal('rtab-returns')">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
                         <span>Returns / Shifts</span>
@@ -1795,7 +1799,7 @@
                         <div class="kpi-card" style="--kpi-accent:#10B981;">
                             <div>
                                 <div class="kpi-label">Today's Billing Revenue</div>
-                                <div class="kpi-val" id="kpi-today-rev">â‚¹0.00</div>
+                                <div class="kpi-val" id="kpi-today-rev">&#8377;0.00</div>
                                 <div class="kpi-sub" id="kpi-today-bills">0 Bills Today</div>
                             </div>
                             <div class="kpi-icon-tile" style="background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;">
@@ -1805,8 +1809,8 @@
                         <div class="kpi-card" style="--kpi-accent:#2563EB;">
                             <div>
                                 <div class="kpi-label">Total Sales &amp; GST Collected</div>
-                                <div class="kpi-val" id="kpi-total-rev">â‚¹0.00</div>
-                                <div class="kpi-sub" id="kpi-total-gst">GST: â‚¹0.00 (CGST + SGST)</div>
+                                <div class="kpi-val" id="kpi-total-rev">&#8377;0.00</div>
+                                <div class="kpi-sub" id="kpi-total-gst">GST: &#8377;0.00 (CGST + SGST)</div>
                             </div>
                             <div class="kpi-icon-tile" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
@@ -1815,7 +1819,7 @@
                         <div class="kpi-card" style="--kpi-accent:#F59E0B;">
                             <div>
                                 <div class="kpi-label">Garment Stock Valuation</div>
-                                <div class="kpi-val" id="kpi-stock-val">â‚¹0.00</div>
+                                <div class="kpi-val" id="kpi-stock-val">&#8377;0.00</div>
                                 <div class="kpi-sub" id="kpi-stock-units">0 Units across 0 SKUs</div>
                             </div>
                             <div class="kpi-icon-tile" style="background:#FFFBEB;color:#D97706;border:1px solid #FDE68A;">
@@ -1848,8 +1852,8 @@
                                             <th>Date &amp; Time</th>
                                             <th>Customer Name &amp; Phone</th>
                                             <th>Mode</th>
-                                            <th class="text-right">GST (â‚¹)</th>
-                                            <th class="text-right">Total (â‚¹)</th>
+                                            <th class="text-right">GST (&#8377;)</th>
+                                            <th class="text-right">Total (&#8377;)</th>
                                             <th class="text-center">Receipt</th>
                                         </tr>
                                     </thead>
@@ -1934,7 +1938,7 @@
                                             <th>Category</th>
                                             <th class="text-center">Size / Colour</th>
                                             <th class="text-center">Stock</th>
-                                            <th class="text-right">Price (â‚¹)</th>
+                                            <th class="text-right">Price (&#8377;)</th>
                                             <th class="text-right">Action</th>
                                         </tr>
                                     </thead>
@@ -1959,9 +1963,9 @@
                                                 <th>Garment Name</th>
                                                 <th class="text-center">Size / Colour</th>
                                                 <th class="text-center">Qty</th>
-                                                <th class="text-right">Unit Rate (â‚¹)</th>
+                                                <th class="text-right">Unit Rate (&#8377;)</th>
                                                 <th class="text-center">GST</th>
-                                                <th class="text-right">Net Amt (â‚¹)</th>
+                                                <th class="text-right">Net Amt (&#8377;)</th>
                                                 <th></th>
                                             </tr>
                                         </thead>
@@ -1973,41 +1977,43 @@
 
                         <!-- RIGHT 32%: VERTICAL CUSTOMER DETAILS + LED NET PAYABLE + PAYMENT & TENDER -->
                         <div class="dmart-right-dock">
-                            <div class="dmart-dock-section">
-                                <div class="dmart-sec-title">Customer Details</div>
-                                <div style="display:flex;flex-direction:column;gap:6px;">
+                            <div class="dmart-dock-section" style="padding:7px 10px;">
+                                <div class="dmart-sec-title" style="margin-bottom:4px;">Customer Details</div>
+                                <div style="display:flex;flex-direction:column;gap:5px;">
                                     <div class="ctrl-box">
                                         <label>Mobile Number *</label>
-                                        <input type="text" id="pos-phone" class="input mono" style="width:100%;" placeholder="10-digit Mobile (Enter for Name)" oninput="onCustomerPhoneInput(this.value)" onkeydown="onCustomerFieldKey(event, 'phone')" />
+                                        <input type="text" id="pos-phone" class="input mono" style="width:100%;height:28px;" placeholder="10-digit Mobile (Enter for Name)" oninput="onCustomerPhoneInput(this.value)" onkeydown="onCustomerFieldKey(event, 'phone')" />
                                     </div>
-                                    <div class="ctrl-box">
-                                        <label>Customer Full Name</label>
-                                        <input type="text" id="pos-name" class="input" style="width:100%;" placeholder="Full Name (Enter for City)" oninput="renderThermalPreview()" onkeydown="onCustomerFieldKey(event, 'name')" />
-                                    </div>
-                                    <div class="ctrl-box">
-                                        <label>City / Area</label>
-                                        <input type="text" id="pos-city" class="input" style="width:100%;" placeholder="City or Area" onkeydown="onCustomerFieldKey(event, 'city')" />
+                                    <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:5px;">
+                                        <div class="ctrl-box">
+                                            <label>Customer Full Name</label>
+                                            <input type="text" id="pos-name" class="input" style="width:100%;height:28px;" placeholder="Full Name" oninput="renderThermalPreview()" onkeydown="onCustomerFieldKey(event, 'name')" />
+                                        </div>
+                                        <div class="ctrl-box">
+                                            <label>City / Area</label>
+                                            <input type="text" id="pos-city" class="input" style="width:100%;height:28px;" placeholder="City" onkeydown="onCustomerFieldKey(event, 'city')" />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="dmart-dock-section">
-                                <div class="dmart-sec-title">Tax &amp; Bill Summary</div>
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                            <div class="dmart-dock-section" style="padding:7px 10px;">
+                                <div class="dmart-sec-title" style="margin-bottom:4px;">Tax &amp; Bill Summary</div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
                                     <div class="ctrl-box">
                                         <label>Tax Mode</label>
-                                        <select id="pos-tax-mode" class="select" style="width:100%;" onchange="recalcCart()">
+                                        <select id="pos-tax-mode" class="select" style="width:100%;height:28px;" onchange="recalcCart()">
                                             <option value="exclusive">GST Exclusive (+Tax)</option>
                                             <option value="inclusive">GST Inclusive (MRP)</option>
                                         </select>
                                     </div>
                                     <div class="ctrl-box">
                                         <label>Discount (&#8377;)</label>
-                                        <input type="number" id="pos-discount" class="input mono" style="width:100%;" value="0" min="0" step="10" oninput="recalcCart()" />
+                                        <input type="number" id="pos-discount" class="input mono" style="width:100%;height:28px;" value="0" min="0" step="10" oninput="recalcCart()" />
                                     </div>
                                     <div class="ctrl-box">
                                         <label>GST Slab Mode</label>
-                                        <select id="pos-gst-rule" class="select" style="width:100%;" onchange="onGstRuleChange(this.value)">
+                                        <select id="pos-gst-rule" class="select" style="width:100%;height:28px;" onchange="onGstRuleChange(this.value)">
                                             <option value="auto">Auto (5% &le;2500 / 18%)</option>
                                             <option value="5">Fixed 5% (2.5+2.5)</option>
                                             <option value="18">Fixed 18% (9+9)</option>
@@ -2019,46 +2025,47 @@
                                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
                                         <div class="ctrl-box">
                                             <label>CGST %</label>
-                                            <input type="number" id="pos-cgst-rate" class="input mono" style="width:100%;" value="2.5" min="0" max="50" step="0.5" oninput="onCustomTaxRateEdit()" />
+                                            <input type="number" id="pos-cgst-rate" class="input mono" style="width:100%;height:28px;" value="2.5" min="0" max="50" step="0.5" oninput="onCustomTaxRateEdit()" />
                                         </div>
                                         <div class="ctrl-box">
                                             <label>SGST %</label>
-                                            <input type="number" id="pos-sgst-rate" class="input mono" style="width:100%;" value="2.5" min="0" max="50" step="0.5" oninput="onCustomTaxRateEdit()" />
+                                            <input type="number" id="pos-sgst-rate" class="input mono" style="width:100%;height:28px;" value="2.5" min="0" max="50" step="0.5" oninput="onCustomTaxRateEdit()" />
                                         </div>
                                     </div>
                                 </div>
 
-                                <div style="display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin-top:6px;">
+                                <div style="display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin-top:5px;">
                                     <div class="ctrl-box">
-                                        <input type="text" id="pos-credit-note" class="input mono" style="width:100%;height:26px;font-size:0.78rem;" placeholder="Credit Note Code (CN-...)" oninput="recalcCart()" />
+                                        <input type="text" id="pos-credit-note" class="input mono" style="width:100%;height:26px;font-size:0.78rem;" placeholder="Credit Note Code (CN-...)" oninput="onCreditNoteInput(this.value)" />
                                     </div>
                                     <label style="display:flex;align-items:center;gap:4px;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">
                                         <input type="checkbox" id="pos-igst" onchange="recalcCart()" />
                                         <span>Inter-State IGST</span>
                                     </label>
                                 </div>
+                                <div id="pos-cn-status" style="display:none;font-size:0.75rem;font-weight:700;margin-top:3px;"></div>
 
-                                <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:#475569;margin-top:8px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#475569;margin-top:5px;">
                                     <span>Subtotal: <strong id="lbl-subtotal" class="mono">&#8377;0.00</strong></span>
                                     <span>Taxable: <strong id="lbl-taxable" class="mono">&#8377;0.00</strong></span>
                                 </div>
-                                <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:#475569;margin-top:2px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#475569;margin-top:1px;">
                                     <span id="lbl-cgst-wrap">CGST: <strong id="lbl-cgst" class="mono">&#8377;0.00</strong></span>
                                     <span id="lbl-sgst-wrap">SGST: <strong id="lbl-sgst" class="mono">&#8377;0.00</strong></span>
                                 </div>
 
-                                <div class="dmart-led-box">
+                                <div class="dmart-led-box" style="padding:7px 12px;margin:5px 0 2px;">
                                     <span class="dmart-led-label">Net Payable</span>
-                                    <span class="dmart-led-val" id="lbl-grand">â‚¹0.00</span>
+                                    <span class="dmart-led-val" id="lbl-grand" style="font-size:1.48rem;">&#8377;0.00</span>
                                 </div>
                             </div>
 
-                            <div class="dmart-dock-section" style="border-bottom:none;display:flex;flex-direction:column;gap:8px;flex:1;">
-                                <div class="dmart-sec-title">Payment &amp; Settlement</div>
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                            <div class="dmart-dock-section" style="border-bottom:none;padding:7px 10px;display:flex;flex-direction:column;gap:6px;flex:1;">
+                                <div class="dmart-sec-title" style="margin-bottom:2px;">Payment &amp; Settlement</div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
                                     <div class="ctrl-box">
                                         <label>Payment Mode</label>
-                                        <select id="pos-pay-mode" class="select" style="width:100%;" onchange="onPaymentModeChange()">
+                                        <select id="pos-pay-mode" class="select" style="width:100%;height:28px;" onchange="onPaymentModeChange()">
                                             <option value="Cash">Cash</option>
                                             <option value="UPI / QR">UPI / QR</option>
                                             <option value="Card">Card</option>
@@ -2066,40 +2073,48 @@
                                         </select>
                                     </div>
                                     <div class="ctrl-box">
-                                        <label id="lbl-received-title">Received Amt (â‚¹)</label>
-                                        <input type="number" id="pos-received" class="input mono" style="width:100%;" placeholder="Cash Recd" oninput="recalcCart()" />
+                                        <label id="lbl-received-title">Received Amt (&#8377;)</label>
+                                        <input type="number" id="pos-received" class="input mono" style="width:100%;height:28px;" placeholder="Cash Recd" oninput="recalcCart()" />
                                     </div>
                                 </div>
 
-                                <div id="pos-split-row" style="display:none;grid-template-columns:repeat(3, 1fr);gap:6px;padding:6px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:5px;">
+                                <div id="pos-split-row" style="display:none;grid-template-columns:repeat(3, 1fr);gap:5px;padding:5px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:5px;">
                                     <div class="ctrl-box">
-                                        <label>Cash (â‚¹)</label>
-                                        <input type="number" id="pos-split-cash" class="input mono" value="0" min="0" oninput="onSplitInput()" />
+                                        <label>Cash (&#8377;)</label>
+                                        <input type="number" id="pos-split-cash" class="input mono" style="height:26px;" value="0" min="0" oninput="onSplitInput()" />
                                     </div>
                                     <div class="ctrl-box">
-                                        <label>UPI (â‚¹)</label>
-                                        <input type="number" id="pos-split-upi" class="input mono" value="0" min="0" oninput="onSplitInput()" />
+                                        <label>UPI (&#8377;)</label>
+                                        <input type="number" id="pos-split-upi" class="input mono" style="height:26px;" value="0" min="0" oninput="onSplitInput()" />
                                     </div>
                                     <div class="ctrl-box">
-                                        <label>Card (â‚¹)</label>
-                                        <input type="number" id="pos-split-card" class="input mono" value="0" min="0" oninput="onSplitInput()" />
+                                        <label>Card (&#8377;)</label>
+                                        <input type="number" id="pos-split-card" class="input mono" style="height:26px;" value="0" min="0" oninput="onSplitInput()" />
                                     </div>
                                 </div>
 
-                                <div id="lbl-change-wrap" style="font-size:0.86rem;color:var(--green);font-weight:700;">Change to Return: <strong id="lbl-change" class="mono">â‚¹0.00</strong></div>
+                                <div id="lbl-change-wrap" style="font-size:0.83rem;color:var(--green);font-weight:700;">Change to Return: <strong id="lbl-change" class="mono">&#8377;0.00</strong></div>
 
-                                <button type="button" class="btn btn-complete-pos" style="width:100%;justify-content:center;" onclick="submitBillCheckout()">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                                    <span>Complete Bill &amp; Print (F12)</span>
-                                </button>
-
-                                <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;">
-                                    <button type="button" class="btn" onclick="openPosReceiptModal()">Preview (F8)</button>
-                                    <button type="button" class="btn" onclick="saveCurrentReceiptPdf()">Save PDF</button>
-                                    <button type="button" class="btn" style="border-color:#86EFAC;background:#F0FDF4;color:#15803D;" onclick="openWhatsAppQuick()">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                                        <span>WhatsApp</span>
+                                <div style="margin-top:auto;position:sticky;bottom:0;background:#FFFFFF;padding-top:4px;display:flex;flex-direction:column;gap:5px;z-index:10;">
+                                    <button type="button" class="btn btn-complete-pos" style="width:100%;height:36px!important;justify-content:center;" onclick="submitBillCheckout()">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                                        <span>Complete Bill &amp; Print (F12)</span>
                                     </button>
+
+                                    <div style="display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:5px;">
+                                        <button type="button" class="btn" style="height:31px;padding:0 6px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;" onclick="openPosReceiptModal()" title="Preview Thermal Receipt (F8)">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                            <span>Preview (F8)</span>
+                                        </button>
+                                        <button type="button" class="btn" style="height:31px;padding:0 6px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;" onclick="saveCurrentReceiptPdf()" title="Save or Print Receipt as PDF">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+                                            <span>Save PDF</span>
+                                        </button>
+                                        <button type="button" class="btn btn-dark" style="height:31px;padding:0 8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;" onclick="openWhatsAppQuick()" title="Send Bill via WhatsApp">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                                            <span>WhatsApp</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -2164,8 +2179,8 @@
                                         <th class="text-center">Size</th>
                                         <th>Colour</th>
                                         <th>Rack</th>
-                                        <th class="text-right">Cost (â‚¹)</th>
-                                        <th class="text-right">Selling (â‚¹)</th>
+                                        <th class="text-right">Cost (&#8377;)</th>
+                                        <th class="text-right">Selling (&#8377;)</th>
                                         <th class="text-center">GST</th>
                                         <th class="text-center">Stock</th>
                                         <th class="text-center">Sold</th>
@@ -2220,11 +2235,11 @@
                                     <input type="text" id="mat-hsn" class="input mono" value="6203" />
                                 </div>
                                 <div class="field">
-                                    <label>Cost Price (â‚¹)</label>
+                                    <label>Cost Price (&#8377;)</label>
                                     <input type="number" id="mat-cost" class="input mono" value="6000" />
                                 </div>
                                 <div class="field">
-                                    <label>Selling Price (â‚¹) *</label>
+                                    <label>Selling Price (&#8377;) *</label>
                                     <input type="number" id="mat-price" class="input mono" value="12500" />
                                 </div>
                                 <div class="field">
@@ -2429,17 +2444,30 @@
                     <div id="stab-printer" class="settings-tab-pane">
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                             <div class="panel">
-                                <div class="panel-header"><span>Thermal Receipt Printer Mode</span></div>
+                                <div class="panel-header"><span>Thermal Receipt Printer Mode (58mm &amp; 80mm)</span></div>
                                 <div style="padding:14px;display:flex;flex-direction:column;gap:12px;">
                                     <div class="field">
                                         <label>Printing Engine</label>
                                         <select id="auto-printer-mode" class="select">
-                                            <option value="browser">Standard System / Browser Print (PC, Mac, Wi-Fi / Android Print)</option>
-                                            <option value="rawbt">Android TV / Mobile Direct ESC/POS via RawBT App (USB / Bluetooth / LAN 80mm)</option>
+                                            <option value="windows_spooler">Direct Windows USB / Thermal Spooler (58mm / 80mm Instant ESC/POS)</option>
+                                            <option value="browser">Standard System / Browser Print Dialog (PC, Mac, Wi-Fi / Save PDF)</option>
+                                            <option value="rawbt">Android TV / Mobile Direct ESC/POS via RawBT App</option>
                                         </select>
                                     </div>
-                                    <div style="display:flex;gap:8px;justify-content:space-between;">
-                                        <button type="button" class="btn btn-dark" onclick="printTestReceipt()">Print Test Receipt</button>
+                                    <div class="field">
+                                        <label>Detected Windows Thermal Printer (58mm / 80mm USB)</label>
+                                        <div style="display:flex;gap:6px;">
+                                            <select id="auto-printer-device" class="select" style="flex:1;" onchange="localStorage.setItem('preferred_thermal_printer', this.value)">
+                                                <option value="">Auto-Detect Default Thermal Printer</option>
+                                            </select>
+                                            <button type="button" class="btn" onclick="refreshPrintersDropdown()">Refresh Printers</button>
+                                        </div>
+                                    </div>
+                                    <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+                                        <div style="display:flex;gap:6px;">
+                                            <button type="button" class="btn btn-dark" onclick="printTestReceipt('58mm')">Print 58mm Test Receipt</button>
+                                            <button type="button" class="btn" onclick="printTestReceipt('80mm')">Print 80mm Test</button>
+                                        </div>
                                         <button type="button" class="btn btn-primary" onclick="saveAutomationForm()">Save Printer Mode</button>
                                     </div>
                                 </div>
@@ -2472,7 +2500,7 @@
                                         <div class="field" style="grid-column:span 3;">
                                             <label>WhatsApp Delivery Mode</label>
                                             <select id="auto-wa-mode" class="select" onchange="toggleWhatsappModeFields()">
-                                                <option value="wa_link">WhatsApp Direct Link (Free â€” Opens WhatsApp on Phone/PC)</option>
+                                                <option value="wa_link">WhatsApp Direct Link (Free &mdash; Opens WhatsApp on Phone/PC)</option>
                                                 <option value="cloud_api">Official Meta WhatsApp Business Cloud API (Zero-Click)</option>
                                                 <option value="webhook">Custom Webhook (Interakt / Wati / AiSensy / n8n)</option>
                                             </select>
@@ -2530,7 +2558,8 @@
                                         <label>Mobile SMS Message Template</label>
                                         <textarea id="auto-sms-template" class="textarea"></textarea>
                                     </div>
-                                    <div style="display:flex;justify-content:flex-end;">
+                                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                                        <button type="button" class="btn" onclick="sendTestWhatsApp()">Send Test WhatsApp</button>
                                         <button type="button" class="btn btn-primary" onclick="saveAutomationForm()">Save WhatsApp &amp; SMS Settings</button>
                                     </div>
                                 </div>
@@ -2632,11 +2661,11 @@
                         <input type="text" id="g-fabric" class="input" placeholder="e.g. Raw Silk" />
                     </div>
                     <div class="field">
-                        <label>Cost Price (â‚¹)</label>
+                        <label>Cost Price (&#8377;)</label>
                         <input type="number" id="g-cost" class="input mono" value="0" />
                     </div>
                     <div class="field">
-                        <label>Selling Price (â‚¹) *</label>
+                        <label>Selling Price (&#8377;) *</label>
                         <input type="number" id="g-price" class="input mono" value="0" />
                     </div>
                     <div class="field">
@@ -2727,6 +2756,136 @@
             <div class="thermal-container" style="max-height:78vh;overflow-y:auto;padding:16px;">
                 <div id="printable-area">
                     <div id="thermal-paper" class="thermal-paper"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: IN-APP INTERACTIVE SYSTEM SETUP, POSTGRESQL/SQLITE & CLOUD SYNC WIZARD -->
+    <div id="modal-system-setup-wizard" class="modal-bg">
+        <div class="modal-box" style="width:760px;max-width:96vw;max-height:92vh;display:flex;flex-direction:column;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div class="panel-header" style="background:#0A0A0A;color:#FFFFFF;">
+                <span style="display:flex;align-items:center;gap:8px;font-weight:800;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span>AGM System Setup, Database &amp; Cloud Sync Wizard</span>
+                </span>
+                <button type="button" class="btn btn-xs" style="background:#FFFFFF;color:#0A0A0A;border:none;" onclick="closeModal('modal-system-setup-wizard')">Close</button>
+            </div>
+
+            <div style="padding:18px;overflow-y:auto;flex:1;">
+                <!-- STEP 1: TICKABLE ENVIRONMENT & SYNC CHECKLIST -->
+                <div id="wiz-step-checklist">
+                    <div style="font-size:0.92rem;color:#404040;margin-bottom:14px;">
+                        Tick the components you want to verify, install, and synchronize on this computer (optimized for <strong>Intel Core i3 7th Gen &bull; 8 GB RAM &bull; 256 GB SSD &bull; Windows 10/11</strong>):
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;cursor:pointer;">
+                            <input type="checkbox" id="wiz-chk-hardware" checked style="margin-top:3px;width:16px;height:16px;" />
+                            <div style="flex:1;">
+                                <div style="font-weight:800;color:#0A0A0A;">1. Verify System Hardware, RAM, SSD &amp; Runtime Dependencies</div>
+                                <div style="font-size:0.81rem;color:#525252;">Checks x64 CPU cores, 8 GB RAM availability, SSD storage health, and native WebView2 / Node runtime.</div>
+                            </div>
+                            <span class="badge badge-blue">Auto-Check</span>
+                        </label>
+
+                        <div style="padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;">
+                            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                                <input type="checkbox" id="wiz-chk-db" checked style="margin-top:3px;width:16px;height:16px;" />
+                                <div style="flex:1;">
+                                    <div style="font-weight:800;color:#0A0A0A;">2. Configure Local Database Engine &amp; Apply Schema Migrations (V001&ndash;V005)</div>
+                                    <div style="font-size:0.81rem;color:#525252;">Initializes database cluster, verifies 2025/2026 GST (5%/18%) &amp; Retail tables (Returns, Credit Notes, Shifts, GRN, Alterations).</div>
+                                </div>
+                                <span class="badge badge-blue">Database</span>
+                            </label>
+                            <div style="margin-top:8px;padding-left:26px;display:flex;gap:12px;flex-wrap:wrap;font-size:0.82rem;">
+                                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
+                                    <input type="radio" name="wiz-db-engine" value="auto_native" checked />
+                                    <span>Embedded SQLite WAL + Cloud Dual-DB (Zero-Config Fast Mode)</span>
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
+                                    <input type="radio" name="wiz-db-engine" value="postgres_5433" />
+                                    <span>Local PostgreSQL 18 Server (127.0.0.1:5433 &bull; grooms_gallery_db)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;">
+                            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                                <input type="checkbox" id="wiz-chk-printer" checked style="margin-top:3px;width:16px;height:16px;" />
+                                <div style="flex:1;">
+                                    <div style="font-weight:800;color:#0A0A0A;">3. Bind 58mm / 80mm Thermal Receipt Printer &amp; Spooler</div>
+                                    <div style="font-size:0.81rem;color:#525252;">Scans Windows Print Spooler for USB thermal printers and configures character width &amp; cash drawer pulse.</div>
+                                </div>
+                            </label>
+                            <div style="margin-top:8px;padding-left:26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                                <span style="font-size:0.81rem;font-weight:700;">Paper Width:</span>
+                                <select id="wiz-printer-width" class="select" style="width:230px;height:28px;">
+                                    <option value="58mm">58mm Compact Thermal Roll (32-Char)</option>
+                                    <option value="80mm">80mm Standard Thermal Roll (48-Char)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #0A0A0A;border-radius:7px;background:#FFFFFF;cursor:pointer;">
+                            <input type="checkbox" id="wiz-chk-sync" checked style="margin-top:3px;width:16px;height:16px;" />
+                            <div style="flex:1;">
+                                <div style="font-weight:800;color:#0A0A0A;">4. Grant Permission for Live Cloud Dual-DB &amp; Owner Dashboard Sync</div>
+                                <div style="font-size:0.81rem;color:#525252;">Authorizes encrypted replication with <strong>Neon Primary DB</strong>, <strong>Supabase Secondary DB</strong>, and your standalone <strong>AGM Online Owner Dashboard</strong>.</div>
+                            </div>
+                            <span class="badge badge-green">Recommended</span>
+                        </label>
+
+                        <label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;cursor:pointer;">
+                            <input type="checkbox" id="wiz-chk-shortcuts" checked style="margin-top:3px;width:16px;height:16px;" />
+                            <div style="flex:1;">
+                                <div style="font-weight:800;color:#0A0A0A;">5. Register Desktop, Start Menu &amp; Windows Taskbar App Shortcuts</div>
+                                <div style="font-size:0.81rem;color:#525252;">Creates separate application launchers for <strong>AGM Billing Counter</strong> and <strong>AGM Inventory &amp; CRM</strong> ready to pin on the Taskbar.</div>
+                            </div>
+                            <span class="badge badge-blue">Taskbar Ready</span>
+                        </label>
+                    </div>
+
+                    <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.8rem;color:#737373;">Click Next to verify &amp; configure all selected items automatically.</span>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" class="btn" onclick="closeModal('modal-system-setup-wizard')">Skip for Now</button>
+                            <button type="button" class="btn btn-primary" onclick="runAutomatedSetupWizard()">Next: Start Automated Setup &rarr;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: LIVE TIMED PROGRESS BAR & CHECKMARK TELEMETRY -->
+                <div id="wiz-step-progress" style="display:none;padding:10px 4px;">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+                        <div style="font-size:1.02rem;font-weight:800;color:#0A0A0A;" id="wiz-progress-title">Configuring Showroom Environment...</div>
+                        <div class="mono" style="font-size:0.88rem;font-weight:800;color:#0A0A0A;" id="wiz-progress-eta">Est. time remaining: ~10s</div>
+                    </div>
+                    <div style="width:100%;height:12px;background:#E5E5E5;border-radius:999px;overflow:hidden;border:1px solid #0A0A0A;margin-bottom:6px;">
+                        <div id="wiz-progress-bar" style="width:4%;height:100%;background:#0A0A0A;transition:width 0.35s ease;"></div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#525252;margin-bottom:14px;">
+                        <span id="wiz-progress-sub">Initializing setup stages...</span>
+                        <strong class="mono" id="wiz-progress-pct">0%</strong>
+                    </div>
+                    <div id="wiz-live-steps-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </div>
+
+                <!-- STEP 3: PURE WHITE COMPLETION NOTICE POPUP CARD -->
+                <div id="wiz-step-finish-notice" style="display:none;">
+                    <div id="setup-finish-notice-card" style="background:#FFFFFF;color:#0A0A0A;border:2px solid #0A0A0A;border-radius:10px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.14);">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #E5E5E5;">
+                            <div style="width:42px;height:42px;border-radius:50%;background:#0A0A0A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;">&#10003;</div>
+                            <div>
+                                <div style="font-size:1.15rem;font-weight:900;color:#0A0A0A;">Setup &amp; Synchronization Complete!</div>
+                                <div style="font-size:0.84rem;color:#525252;">All selected environment checks, database migrations, and sync permissions are active.</div>
+                            </div>
+                        </div>
+                        <div id="wiz-finish-summary-rows" style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;margin-bottom:16px;"></div>
+                        <div style="display:flex;justify-content:flex-end;gap:8px;">
+                            <button type="button" class="btn btn-primary" style="height:38px;padding:0 22px;font-weight:800;" onclick="finishSystemSetupWizard()">Finish &amp; Launch Workspace &#10003;</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2953,8 +3112,8 @@
                                 <th>Date &amp; Time</th>
                                 <th>Customer Name &amp; Phone</th>
                                 <th>Mode</th>
-                                <th class="text-right">GST (â‚¹)</th>
-                                <th class="text-right">Total (â‚¹)</th>
+                                <th class="text-right">GST (&#8377;)</th>
+                                <th class="text-right">Total (&#8377;)</th>
                                 <th class="text-center">Action</th>
                             </tr>
                         </thead>

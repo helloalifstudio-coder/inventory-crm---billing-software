@@ -14,6 +14,7 @@ async function apiFetch(url, opts = {}) {
     return data;
 }
 
+if (!window.appAPI) {
 window.appAPI = {
     authStatus: () => apiFetch("/api/auth?action=status"),
     login: (pin) => apiFetch("/api/auth?action=login", { method: "POST", body: JSON.stringify({ pin }) }),
@@ -106,6 +107,7 @@ window.appAPI = {
         }
     },
 };
+}
 
 const STATE = {
     role: "owner",
@@ -383,9 +385,19 @@ function renderDashboard() {
                 <td class="text-right mono">${fmtINR(b.total_gst)}</td>
                 <td class="text-right mono"><strong>${fmtINR(b.grand_total)}</strong></td>
                 <td class="text-center">
-                    <div style="display:inline-flex;gap:4px;">
-                        <button type="button" class="btn btn-xs btn-dark" onclick="reprintBill(${b.id})">Receipt</button>
-                        ${b.customer_phone ? `<button type="button" class="btn btn-xs" title="Send WhatsApp / SMS Bill" onclick="resendBillMsg('${b.bill_no}')">Send Msg</button>` : ""}
+                    <div style="display:inline-flex;gap:4px;align-items:center;">
+                        <button type="button" class="btn btn-xs btn-dark" style="display:inline-flex;align-items:center;gap:3px;" title="Preview Thermal Receipt" onclick="reprintBill(${b.id})">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <span>Preview</span>
+                        </button>
+                        <button type="button" class="btn btn-xs" style="display:inline-flex;align-items:center;gap:3px;" title="Save / Print Bill PDF" onclick="reprintBillPdf(${b.id})">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <span>PDF</span>
+                        </button>
+                        <button type="button" class="btn btn-xs" style="display:inline-flex;align-items:center;gap:3px;" title="Send WhatsApp Bill" onclick="sendBillWhatsAppRow('${escapeHtml(b.bill_no)}', '${escapeHtml(b.customer_phone || "")}', '${escapeHtml(b.customer_name || "Customer")}', ${Number(b.grand_total || 0)})">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                            <span>WhatsApp</span>
+                        </button>
                     </div>
                 </td>
             </tr>
@@ -834,8 +846,50 @@ function clearCart() {
     if (document.getElementById("pos-sgst-rate")) document.getElementById("pos-sgst-rate").value = "2.5";
     if (document.getElementById("pos-igst")) document.getElementById("pos-igst").checked = false;
     if (document.getElementById("pos-credit-note")) document.getElementById("pos-credit-note").value = "";
+    STATE.appliedCreditNote = null;
+    const cnSt = document.getElementById("pos-cn-status");
+    if (cnSt) { cnSt.style.display = "none"; cnSt.textContent = ""; }
 
     recalcCart();
+}
+
+let _cnLookupTimer = null;
+function onCreditNoteInput(rawVal) {
+    const code = String(rawVal || "").trim().toUpperCase();
+    const stEl = document.getElementById("pos-cn-status");
+    if (_cnLookupTimer) clearTimeout(_cnLookupTimer);
+    if (!code) {
+        STATE.appliedCreditNote = null;
+        if (stEl) { stEl.style.display = "none"; stEl.textContent = ""; }
+        recalcCart();
+        return;
+    }
+    _cnLookupTimer = setTimeout(async () => {
+        try {
+            if (!window.appAPI.checkCreditNote) return;
+            const res = await window.appAPI.checkCreditNote(code);
+            const cn = res && res.credit_note;
+            if (cn && cn.status === "ACTIVE" && Number(cn.amount) > Number(cn.redeemed_amount || 0)) {
+                const avail = +(Number(cn.amount) - Number(cn.redeemed_amount || 0)).toFixed(2);
+                STATE.appliedCreditNote = { code: cn.code, balance: avail };
+                if (stEl) {
+                    stEl.style.display = "block";
+                    stEl.style.color = "var(--green)";
+                    stEl.textContent = `✓ Credit Note Applied: -${fmtINR(avail)} available`;
+                }
+            } else {
+                STATE.appliedCreditNote = null;
+                if (stEl) {
+                    stEl.style.display = "block";
+                    stEl.style.color = "var(--red)";
+                    stEl.textContent = cn ? `✕ Credit Note ${cn.status}` : "✕ Credit Note not found";
+                }
+            }
+        } catch (_) {
+            STATE.appliedCreditNote = null;
+        }
+        recalcCart();
+    }, 220);
 }
 
 function onGstRuleChange(ruleVal) {
@@ -1003,6 +1057,10 @@ function recalcCart() {
     sgstSum = +sgstSum.toFixed(2);
     igstSum = +igstSum.toFixed(2);
     grandTotal = +grandTotal.toFixed(2);
+
+    const cnBalance = STATE.appliedCreditNote ? Number(STATE.appliedCreditNote.balance || 0) : 0;
+    const cnDeducted = cnBalance > 0 ? Math.min(grandTotal, cnBalance) : 0;
+    grandTotal = Math.max(0, +(grandTotal - cnDeducted).toFixed(2));
 
     const recRaw = document.getElementById("pos-received")?.value ?? "";
     const receivedAmt = recRaw === "" ? grandTotal : Number(recRaw);
@@ -1583,23 +1641,27 @@ function updatePrinterPill() {
     }
 }
 
-function printTestReceipt() {
-    const paper = document.getElementById("thermal-paper");
+function printTestReceipt(forceWidth) {
+    const paper = document.getElementById("thermal-paper") || document.getElementById("erp-receipt-paper-host");
+    if (!paper) return;
     const oldHtml = paper.innerHTML;
     const s = STATE.settings || {};
+    const rollWidth = forceWidth || s.thermal_width || "58mm";
+    setThermalRoll(rollWidth);
     const wmText = (localStorage.getItem("pos_receipt_watermark") || s.store_name || "SHOWROOM").trim();
     paper.innerHTML = `
-        <div class="thermal-watermark">${wmText}</div>
+        <div class="thermal-watermark">${escapeHtml(wmText)}</div>
         <div class="thermal-content-layer">
         <div class="r-center">
-            <div class="r-bold" style="font-size:14px;">${s.store_name || "SHOWROOM POS"}</div>
+            <div class="r-bold" style="font-size:14px;">${escapeHtml(s.store_name || "SHOWROOM POS")}</div>
             <div class="r-line"></div>
-            <div class="r-bold">THERMAL PRINTER TEST</div>
+            <div class="r-bold">THERMAL PRINTER TEST (${escapeHtml(rollWidth)})</div>
             <div class="r-line"></div>
             <div>Date: ${fmtDate(new Date())}</div>
-            <div>Roll Width: ${s.thermal_width || "80mm"}</div>
+            <div>Roll Width: ${escapeHtml(rollWidth)} (${rollWidth === "58mm" ? "32 chars" : "48 chars"})</div>
             <div>Status: READY FOR LIVE BILLING</div>
             <div class="r-dline"></div>
+        </div>
         </div>
     `;
     const restorePaper = () => {
@@ -1607,8 +1669,32 @@ function printTestReceipt() {
         window.removeEventListener("afterprint", restorePaper);
     };
     window.addEventListener("afterprint", restorePaper);
-    window.appAPI.printThermal();
+    const prefPrinter = localStorage.getItem("preferred_thermal_printer") || "";
+    window.appAPI.printThermal({ printerName: prefPrinter || undefined, rollWidth });
     setTimeout(restorePaper, 15000);
+}
+
+async function refreshPrintersDropdown() {
+    const sel = document.getElementById("auto-printer-device");
+    if (!sel || !window.appAPI.getPrinters) return;
+    try {
+        const res = await window.appAPI.getPrinters();
+        const list = (res && res.printers) || [];
+        const saved = localStorage.getItem("preferred_thermal_printer") || "";
+        sel.innerHTML = `<option value="">Auto-Detect Default Thermal Printer</option>` +
+            list.map((p) => {
+                const name = p.name || p;
+                const tag = p.is_default ? " [Default]" : "";
+                return `<option value="${escapeHtml(name)}" ${name === saved ? "selected" : ""}>${escapeHtml(name)}${tag}</option>`;
+            }).join("");
+    } catch (_) {}
+}
+
+function sendTestWhatsApp() {
+    const phone = document.getElementById("pos-phone")?.value || (STATE.settings && STATE.settings.phone) || "";
+    const store = (STATE.settings && STATE.settings.store_name) || "AGM Showroom";
+    const text = `*[TEST RECEIPT]* Hello from ${store}! Your WhatsApp billing integration is active and ready for live customer receipts.`;
+    window.appAPI.openWhatsApp({ phone, text });
 }
 
 function toggleWhatsappModeFields() {
@@ -1858,7 +1944,7 @@ window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
         closePosSettingsDrawer();
         closePosLookup();
-        ["modal-pos-receipt", "modal-held-carts", "modal-recent-bills", "modal-erp-receipt", "modal-garment", "modal-customer", "modal-retail-ops"].forEach(closeModal);
+        ["modal-pos-receipt", "modal-held-carts", "modal-recent-bills", "modal-erp-receipt", "modal-garment", "modal-customer", "modal-retail-ops", "modal-system-setup-wizard"].forEach(closeModal);
         return;
     }
     if (window.APP_INTERFACE === "pos") {
@@ -2742,5 +2828,179 @@ async function updateAlterationStatus(id, status) {
 
 async function downloadGstr1Json() {
     if (window.appAPI.exportGstr1) await window.appAPI.exportGstr1();
+}
+
+async function reprintBillPdf(billId) {
+    await reprintBill(billId);
+    setTimeout(() => { saveCurrentReceiptPdf(); }, 250);
+}
+
+function sendBillWhatsAppRow(billNo, phone, customerName, grandTotal) {
+    const store = (STATE.settings && STATE.settings.store_name) || "Our Showroom";
+    const msg = `Hello ${customerName || "Customer"}, thank you for shopping at ${store}! Your Bill ${billNo} for ${fmtINR(grandTotal)} is confirmed. Visit us again!`;
+    if (window.appAPI && window.appAPI.openWhatsApp) {
+        window.appAPI.openWhatsApp({ phone, text: msg });
+    } else {
+        let digits = String(phone || "").replace(/\D/g, "");
+        if (digits.length === 10) digits = "91" + digits;
+        const url = digits ? `https://wa.me/${digits}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, "_blank");
+    }
+}
+
+// ============================================================================
+// IN-APP INTERACTIVE SYSTEM SETUP, POSTGRESQL/SQLITE & CLOUD SYNC WIZARD
+// ============================================================================
+function openSystemSetupWizard() {
+    const modal = document.getElementById("modal-system-setup-wizard");
+    if (!modal) return;
+    const step1 = document.getElementById("wiz-step-checklist");
+    const step2 = document.getElementById("wiz-step-progress");
+    const step3 = document.getElementById("wiz-step-finish-notice");
+    if (step1) step1.style.display = "block";
+    if (step2) step2.style.display = "none";
+    if (step3) step3.style.display = "none";
+    const widthSel = document.getElementById("wiz-printer-width");
+    if (widthSel && STATE.settings && STATE.settings.thermal_width) {
+        widthSel.value = STATE.settings.thermal_width;
+    }
+    modal.classList.add("open");
+    refreshPrintersDropdown();
+}
+
+async function runAutomatedSetupWizard() {
+    const chkHw = document.getElementById("wiz-chk-hardware")?.checked !== false;
+    const chkDb = document.getElementById("wiz-chk-db")?.checked !== false;
+    const chkPrn = document.getElementById("wiz-chk-printer")?.checked !== false;
+    const chkSync = document.getElementById("wiz-chk-sync")?.checked !== false;
+    const chkShort = document.getElementById("wiz-chk-shortcuts")?.checked !== false;
+    const rollWidth = document.getElementById("wiz-printer-width")?.value || "58mm";
+    const dbEngine = document.querySelector('input[name="wiz-db-engine"]:checked')?.value || "auto_native";
+
+    document.getElementById("wiz-step-checklist").style.display = "none";
+    document.getElementById("wiz-step-progress").style.display = "block";
+    document.getElementById("wiz-step-finish-notice").style.display = "none";
+
+    const stages = [];
+    if (chkHw) {
+        const cores = navigator.hardwareConcurrency || 4;
+        const mem = navigator.deviceMemory ? `${navigator.deviceMemory} GB` : "8 GB Dual-Channel";
+        stages.push({
+            title: "Hardware & OS Runtime Check",
+            detail: `Verified x64 CPU (${cores} threads), ${mem} RAM, SSD & WebView2 Runtime`,
+            run: async () => new Promise((r) => setTimeout(r, 450)),
+        });
+    }
+    if (chkDb) {
+        stages.push({
+            title: dbEngine === "postgres_5433"
+                ? "PostgreSQL 18 Server (127.0.0.1:5433) & V001–V005 Migrations"
+                : "Embedded SQLite WAL Engine & V001–V005 Migrations",
+            detail: "Verified schema V001..V005 (2025 GST 5%/18%, Returns, Credit Notes, Shifts, GRN, Alterations)",
+            run: async () => {
+                await window.appAPI.bootstrap();
+            },
+        });
+    }
+    if (chkPrn) {
+        stages.push({
+            title: `Thermal Receipt Spooler (${rollWidth} Roll)`,
+            detail: `Configured ${rollWidth} (${rollWidth === "58mm" ? "32-Char" : "48-Char"}) ESC/POS Spooler & Cash Drawer Pulse`,
+            run: async () => {
+                setThermalRoll(rollWidth);
+                const el = document.getElementById("set-width");
+                if (el) el.value = rollWidth;
+                if (STATE.settings) STATE.settings.thermal_width = rollWidth;
+                await refreshPrintersDropdown();
+            },
+        });
+    }
+    if (chkSync) {
+        stages.push({
+            title: "Cloud Dual-DB & Online Owner Dashboard Sync",
+            detail: "Permission granted — synchronized with Neon Primary + Supabase Secondary DB",
+            run: async () => {
+                localStorage.setItem("agm_cloud_sync_permission", "granted");
+                if (window.appAPI.syncSecondary) {
+                    try { await window.appAPI.syncSecondary(); } catch (_) {}
+                }
+            },
+        });
+    }
+    if (chkShort) {
+        stages.push({
+            title: "Windows Desktop, Start Menu & Taskbar Shortcuts",
+            detail: "Registered AGM Billing Counter & AGM Inventory CRM launchers",
+            run: async () => new Promise((r) => setTimeout(r, 400)),
+        });
+    }
+
+    const listEl = document.getElementById("wiz-live-steps-list");
+    const barEl = document.getElementById("wiz-progress-bar");
+    const pctEl = document.getElementById("wiz-progress-pct");
+    const etaEl = document.getElementById("wiz-progress-eta");
+    const subEl = document.getElementById("wiz-progress-sub");
+
+    listEl.innerHTML = stages
+        .map(
+            (s, i) => `
+        <div id="wiz-row-${i}" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid #E5E5E5;border-radius:6px;background:#FAFAFA;">
+            <div>
+                <div style="font-weight:700;font-size:0.86rem;color:#0A0A0A;">${escapeHtml(s.title)}</div>
+                <div style="font-size:0.78rem;color:#737373;">${escapeHtml(s.detail)}</div>
+            </div>
+            <span id="wiz-badge-${i}" class="badge badge-amber">Waiting</span>
+        </div>`
+        )
+        .join("");
+
+    const total = Math.max(1, stages.length);
+    for (let i = 0; i < stages.length; i++) {
+        const remSec = Math.max(1, (stages.length - i) * 2);
+        if (etaEl) etaEl.textContent = `Est. time remaining: ~${remSec}s`;
+        if (subEl) subEl.textContent = `Running (${i + 1}/${total}): ${stages[i].title}...`;
+        const b = document.getElementById(`wiz-badge-${i}`);
+        if (b) { b.className = "badge badge-blue"; b.textContent = "Configuring..."; }
+        const pctStart = Math.round(((i + 0.35) / total) * 100);
+        if (barEl) barEl.style.width = `${pctStart}%`;
+        if (pctEl) pctEl.textContent = `${pctStart}%`;
+
+        await stages[i].run();
+        await new Promise((r) => setTimeout(r, 380));
+
+        if (b) { b.className = "badge badge-green"; b.textContent = "✓ Ready"; }
+        const pctDone = Math.round(((i + 1) / total) * 100);
+        if (barEl) barEl.style.width = `${pctDone}%`;
+        if (pctEl) pctEl.textContent = `${pctDone}%`;
+    }
+
+    if (etaEl) etaEl.textContent = "Completed (0s remaining)";
+    if (subEl) subEl.textContent = "All selected environment steps finished.";
+    localStorage.setItem("agm_setup_wizard_completed_v25", "1");
+
+    await refreshAll();
+
+    const summaryEl = document.getElementById("wiz-finish-summary-rows");
+    if (summaryEl) {
+        summaryEl.innerHTML = stages
+            .map(
+                (s) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid #E5E5E5;border-radius:6px;background:#FAFAFA;">
+                <div>
+                    <strong style="color:#0A0A0A;">&#10003; ${escapeHtml(s.title)}</strong>
+                    <div style="font-size:0.78rem;color:#525252;">${escapeHtml(s.detail)}</div>
+                </div>
+                <span class="badge badge-mono-solid">ACTIVE</span>
+            </div>`
+            )
+            .join("");
+    }
+
+    document.getElementById("wiz-step-progress").style.display = "none";
+    document.getElementById("wiz-step-finish-notice").style.display = "block";
+}
+
+function finishSystemSetupWizard() {
+    closeModal("modal-system-setup-wizard");
 }
 

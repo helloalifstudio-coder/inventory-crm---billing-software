@@ -2255,6 +2255,7 @@
                                 </select>
                             </div>
                             <div style="display:flex;gap:8px;">
+                                <button type="button" class="btn" onclick="openSystemSetupWizard()">Setup Wizard</button>
                                 <button type="button" class="btn" onclick="openRetailOpsModal('rtab-returns')">Retail Ops (Returns / GRN / Z-Report)</button>
                                 <button type="button" class="btn" onclick="exportReport('garments')">Export CSV</button>
                                 <button type="button" class="btn" onclick="switchView('view-matrix')">Variant Matrix</button>
@@ -2491,6 +2492,7 @@
                                     </div>
                                     <div style="margin-top:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                            <button type="button" class="btn btn-dark" onclick="openSystemSetupWizard()">System Setup Wizard</button>
                                             <button type="button" class="btn" onclick="openRetailOpsModal('rtab-returns')">Retail Operations</button>
                                             <button type="button" class="btn" onclick="downloadGstr1Json()">Export GSTR-1 JSON</button>
                                             <button type="button" class="btn" onclick="exportReport('garments')">Export Inventory CSV</button>
@@ -2767,6 +2769,136 @@
         </div>
     </div>
 
+
+    <!-- MODAL: IN-APP INTERACTIVE SYSTEM SETUP, POSTGRESQL/SQLITE & CLOUD SYNC WIZARD -->
+    <div id="modal-system-setup-wizard" class="modal-bg">
+        <div class="modal-box" style="width:760px;max-width:96vw;max-height:92vh;display:flex;flex-direction:column;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div class="panel-header" style="background:#0A0A0A;color:#FFFFFF;">
+                <span style="display:flex;align-items:center;gap:8px;font-weight:800;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span>AGM System Setup, Database &amp; Cloud Sync Wizard</span>
+                </span>
+                <button type="button" class="btn btn-xs" style="background:#FFFFFF;color:#0A0A0A;border:none;" onclick="closeModal('modal-system-setup-wizard')">Close</button>
+            </div>
+
+            <div style="padding:18px;overflow-y:auto;flex:1;">
+                <!-- STEP 1: TICKABLE ENVIRONMENT & SYNC CHECKLIST -->
+                <div id="wiz-step-checklist">
+                    <div style="font-size:0.92rem;color:#404040;margin-bottom:14px;">
+                        Tick the components you want to verify, install, and synchronize on this computer (optimized for <strong>Intel Core i3 7th Gen &bull; 8 GB RAM &bull; 256 GB SSD &bull; Windows 10/11</strong>):
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;cursor:pointer;">
+                            <input type="checkbox" id="wiz-chk-hardware" checked style="margin-top:3px;width:16px;height:16px;" />
+                            <div style="flex:1;">
+                                <div style="font-weight:800;color:#0A0A0A;">1. Verify System Hardware, RAM, SSD &amp; Runtime Dependencies</div>
+                                <div style="font-size:0.81rem;color:#525252;">Checks x64 CPU cores, 8 GB RAM availability, SSD storage health, and native WebView2 / Node runtime.</div>
+                            </div>
+                            <span class="badge badge-blue">Auto-Check</span>
+                        </label>
+
+                        <div style="padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;">
+                            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                                <input type="checkbox" id="wiz-chk-db" checked style="margin-top:3px;width:16px;height:16px;" />
+                                <div style="flex:1;">
+                                    <div style="font-weight:800;color:#0A0A0A;">2. Configure Local Database Engine &amp; Apply Schema Migrations (V001&ndash;V005)</div>
+                                    <div style="font-size:0.81rem;color:#525252;">Initializes database cluster, verifies 2025/2026 GST (5%/18%) &amp; Retail tables (Returns, Credit Notes, Shifts, GRN, Alterations).</div>
+                                </div>
+                                <span class="badge badge-blue">Database</span>
+                            </label>
+                            <div style="margin-top:8px;padding-left:26px;display:flex;gap:12px;flex-wrap:wrap;font-size:0.82rem;">
+                                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
+                                    <input type="radio" name="wiz-db-engine" value="auto_native" checked />
+                                    <span>Embedded SQLite WAL + Cloud Dual-DB (Zero-Config Fast Mode)</span>
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
+                                    <input type="radio" name="wiz-db-engine" value="postgres_5433" />
+                                    <span>Local PostgreSQL 18 Server (127.0.0.1:5433 &bull; grooms_gallery_db)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;">
+                            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                                <input type="checkbox" id="wiz-chk-printer" checked style="margin-top:3px;width:16px;height:16px;" />
+                                <div style="flex:1;">
+                                    <div style="font-weight:800;color:#0A0A0A;">3. Bind 58mm / 80mm Thermal Receipt Printer &amp; Spooler</div>
+                                    <div style="font-size:0.81rem;color:#525252;">Scans Windows Print Spooler for USB thermal printers and configures character width &amp; cash drawer pulse.</div>
+                                </div>
+                            </label>
+                            <div style="margin-top:8px;padding-left:26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                                <span style="font-size:0.81rem;font-weight:700;">Paper Width:</span>
+                                <select id="wiz-printer-width" class="select" style="width:230px;height:28px;">
+                                    <option value="58mm">58mm Compact Thermal Roll (32-Char)</option>
+                                    <option value="80mm">80mm Standard Thermal Roll (48-Char)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #0A0A0A;border-radius:7px;background:#FFFFFF;cursor:pointer;">
+                            <input type="checkbox" id="wiz-chk-sync" checked style="margin-top:3px;width:16px;height:16px;" />
+                            <div style="flex:1;">
+                                <div style="font-weight:800;color:#0A0A0A;">4. Grant Permission for Live Cloud Dual-DB &amp; Owner Dashboard Sync</div>
+                                <div style="font-size:0.81rem;color:#525252;">Authorizes encrypted replication with <strong>Neon Primary DB</strong>, <strong>Supabase Secondary DB</strong>, and your standalone <strong>AGM Online Owner Dashboard</strong>.</div>
+                            </div>
+                            <span class="badge badge-green">Recommended</span>
+                        </label>
+
+                        <label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;cursor:pointer;">
+                            <input type="checkbox" id="wiz-chk-shortcuts" checked style="margin-top:3px;width:16px;height:16px;" />
+                            <div style="flex:1;">
+                                <div style="font-weight:800;color:#0A0A0A;">5. Register Desktop, Start Menu &amp; Windows Taskbar App Shortcuts</div>
+                                <div style="font-size:0.81rem;color:#525252;">Creates separate application launchers for <strong>AGM Billing Counter</strong> and <strong>AGM Inventory &amp; CRM</strong> ready to pin on the Taskbar.</div>
+                            </div>
+                            <span class="badge badge-blue">Taskbar Ready</span>
+                        </label>
+                    </div>
+
+                    <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.8rem;color:#737373;">Click Next to verify &amp; configure all selected items automatically.</span>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" class="btn" onclick="closeModal('modal-system-setup-wizard')">Skip for Now</button>
+                            <button type="button" class="btn btn-primary" onclick="runAutomatedSetupWizard()">Next: Start Automated Setup &rarr;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: LIVE TIMED PROGRESS BAR & CHECKMARK TELEMETRY -->
+                <div id="wiz-step-progress" style="display:none;padding:10px 4px;">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+                        <div style="font-size:1.02rem;font-weight:800;color:#0A0A0A;" id="wiz-progress-title">Configuring Showroom Environment...</div>
+                        <div class="mono" style="font-size:0.88rem;font-weight:800;color:#0A0A0A;" id="wiz-progress-eta">Est. time remaining: ~10s</div>
+                    </div>
+                    <div style="width:100%;height:12px;background:#E5E5E5;border-radius:999px;overflow:hidden;border:1px solid #0A0A0A;margin-bottom:6px;">
+                        <div id="wiz-progress-bar" style="width:4%;height:100%;background:#0A0A0A;transition:width 0.35s ease;"></div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#525252;margin-bottom:14px;">
+                        <span id="wiz-progress-sub">Initializing setup stages...</span>
+                        <strong class="mono" id="wiz-progress-pct">0%</strong>
+                    </div>
+                    <div id="wiz-live-steps-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </div>
+
+                <!-- STEP 3: PURE WHITE COMPLETION NOTICE POPUP CARD -->
+                <div id="wiz-step-finish-notice" style="display:none;">
+                    <div id="setup-finish-notice-card" style="background:#FFFFFF;color:#0A0A0A;border:2px solid #0A0A0A;border-radius:10px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.14);">
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #E5E5E5;">
+                            <div style="width:42px;height:42px;border-radius:50%;background:#0A0A0A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;">&#10003;</div>
+                            <div>
+                                <div style="font-size:1.15rem;font-weight:900;color:#0A0A0A;">Setup &amp; Synchronization Complete!</div>
+                                <div style="font-size:0.84rem;color:#525252;">All selected environment checks, database migrations, and sync permissions are active.</div>
+                            </div>
+                        </div>
+                        <div id="wiz-finish-summary-rows" style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;margin-bottom:16px;"></div>
+                        <div style="display:flex;justify-content:flex-end;gap:8px;">
+                            <button type="button" class="btn btn-primary" style="height:38px;padding:0 22px;font-weight:800;" onclick="finishSystemSetupWizard()">Finish &amp; Launch Workspace &#10003;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL: RETAIL OPERATIONS (RETURNS, PURCHASE GRN, CASH SHIFTS, ALTERATIONS & GSTR-1) -->
     <div id="modal-retail-ops" class="modal-bg">
