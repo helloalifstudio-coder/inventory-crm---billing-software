@@ -103,6 +103,7 @@ pub fn inspect_environment(state: &AppState) -> Value {
         .collect();
     let def_printer = physical_printers
         .first()
+        .copied()
         .or_else(|| printers.first())
         .map(|p| p.name.clone())
         .unwrap_or_default();
