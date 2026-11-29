@@ -2780,44 +2780,47 @@
                     </div>
 
                     <div style="display:flex;flex-direction:column;gap:10px;">
-                        <label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;cursor:pointer;">
-                            <input type="checkbox" id="wiz-chk-hardware" checked style="margin-top:3px;width:16px;height:16px;" />
+                        <div style="display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;">
+                            <input type="checkbox" id="wiz-chk-hardware" checked style="width:16px;height:16px;" />
                             <div style="flex:1;">
-                                <div style="font-weight:800;color:#0A0A0A;">1. Verify System Hardware, RAM, SSD &amp; Runtime Dependencies</div>
-                                <div style="font-size:0.81rem;color:#525252;">Checks x64 CPU cores, 8 GB RAM availability, SSD storage health, and native WebView2 / Node runtime.</div>
+                                <div style="font-weight:800;color:#0A0A0A;">1. System Hardware, RAM, SSD &amp; Runtime Dependencies</div>
+                                <div id="wiz-status-hardware" style="font-size:0.81rem;color:#525252;">Checking x64 CPU cores, 8 GB RAM, SSD storage &amp; WebView2...</div>
                             </div>
-                            <span class="badge badge-blue">Auto-Check</span>
-                        </label>
+                            <span id="wiz-pill-hardware" class="badge badge-green">Available</span>
+                        </div>
 
                         <div style="padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;">
-                            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
-                                <input type="checkbox" id="wiz-chk-db" checked style="margin-top:3px;width:16px;height:16px;" />
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <input type="checkbox" id="wiz-chk-db" checked style="width:16px;height:16px;" />
                                 <div style="flex:1;">
-                                    <div style="font-weight:800;color:#0A0A0A;">2. Configure Local Database Engine &amp; Apply Schema Migrations (V001&ndash;V005)</div>
-                                    <div style="font-size:0.81rem;color:#525252;">Initializes database cluster, verifies 2025/2026 GST (5%/18%) &amp; Retail tables (Returns, Credit Notes, Shifts, GRN, Alterations).</div>
+                                    <div style="font-weight:800;color:#0A0A0A;">2. Local PostgreSQL 18 Server (Port 5433) &amp; SQLite WAL Engine (V001&ndash;V005)</div>
+                                    <div id="wiz-status-postgres" style="font-size:0.81rem;color:#525252;">Checking local PostgreSQL 18 cluster (127.0.0.1:5433) &amp; migrations...</div>
                                 </div>
-                                <span class="badge badge-blue">Database</span>
-                            </label>
+                                <span id="wiz-pill-postgres" class="badge badge-blue">Checking</span>
+                                <button type="button" class="btn btn-xs btn-dark" onclick="installLocalPostgresFromWizard()">Auto-Setup PostgreSQL</button>
+                            </div>
                             <div style="margin-top:8px;padding-left:26px;display:flex;gap:12px;flex-wrap:wrap;font-size:0.82rem;">
                                 <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
-                                    <input type="radio" name="wiz-db-engine" value="auto_native" checked />
-                                    <span>Embedded SQLite WAL + Cloud Dual-DB (Zero-Config Fast Mode)</span>
+                                    <input type="radio" name="wiz-db-engine" value="postgres_5433" checked />
+                                    <span>Local PostgreSQL 18 Server (127.0.0.1:5433 &bull; grooms_gallery_db) + SQLite WAL</span>
                                 </label>
                                 <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
-                                    <input type="radio" name="wiz-db-engine" value="postgres_5433" />
-                                    <span>Local PostgreSQL 18 Server (127.0.0.1:5433 &bull; grooms_gallery_db)</span>
+                                    <input type="radio" name="wiz-db-engine" value="auto_native" />
+                                    <span>Embedded SQLite WAL Only (Fast Portable Mode)</span>
                                 </label>
                             </div>
                         </div>
 
                         <div style="padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;">
-                            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
-                                <input type="checkbox" id="wiz-chk-printer" checked style="margin-top:3px;width:16px;height:16px;" />
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <input type="checkbox" id="wiz-chk-printer" checked style="width:16px;height:16px;" />
                                 <div style="flex:1;">
-                                    <div style="font-weight:800;color:#0A0A0A;">3. Bind 58mm / 80mm Thermal Receipt Printer &amp; Spooler</div>
-                                    <div style="font-size:0.81rem;color:#525252;">Scans Windows Print Spooler for USB thermal printers and configures character width &amp; cash drawer pulse.</div>
+                                    <div style="font-weight:800;color:#0A0A0A;">3. 58mm / 80mm Thermal Receipt Printer &amp; Windows Spooler</div>
+                                    <div id="wiz-status-printer" style="font-size:0.81rem;color:#525252;">Scanning Windows Print Spooler for USB thermal printers...</div>
                                 </div>
-                            </label>
+                                <span id="wiz-pill-printer" class="badge badge-blue">Spooler</span>
+                                <button type="button" class="btn btn-xs" onclick="testPrinterFromWizard()">Test 58mm Print</button>
+                            </div>
                             <div style="margin-top:8px;padding-left:26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                                 <span style="font-size:0.81rem;font-weight:700;">Paper Width:</span>
                                 <select id="wiz-printer-width" class="select" style="width:230px;height:28px;">
@@ -2827,23 +2830,25 @@
                             </div>
                         </div>
 
-                        <label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #0A0A0A;border-radius:7px;background:#FFFFFF;cursor:pointer;">
-                            <input type="checkbox" id="wiz-chk-sync" checked style="margin-top:3px;width:16px;height:16px;" />
+                        <div style="display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;">
+                            <input type="checkbox" id="wiz-chk-whatsapp" checked style="width:16px;height:16px;" />
                             <div style="flex:1;">
-                                <div style="font-weight:800;color:#0A0A0A;">4. Grant Permission for Live Cloud Dual-DB &amp; Owner Dashboard Sync</div>
-                                <div style="font-size:0.81rem;color:#525252;">Authorizes encrypted replication with <strong>Neon Primary DB</strong>, <strong>Supabase Secondary DB</strong>, and your standalone <strong>AGM Online Owner Dashboard</strong>.</div>
+                                <div style="font-weight:800;color:#0A0A0A;">4. WhatsApp Desktop &amp; Mobile SMS Automation Software</div>
+                                <div id="wiz-status-whatsapp" style="font-size:0.81rem;color:#525252;">Checking if WhatsApp Desktop is installed on this Windows PC...</div>
                             </div>
-                            <span class="badge badge-green">Recommended</span>
-                        </label>
+                            <span id="wiz-pill-whatsapp" class="badge badge-blue">Checking</span>
+                            <button type="button" class="btn btn-xs btn-dark" onclick="installWhatsappFromWizard()">Install / Connect WhatsApp</button>
+                        </div>
 
-                        <label style="display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #D4D4D4;border-radius:7px;background:#FAFAFA;cursor:pointer;">
-                            <input type="checkbox" id="wiz-chk-shortcuts" checked style="margin-top:3px;width:16px;height:16px;" />
+                        <div style="display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #0A0A0A;border-radius:7px;background:#FFFFFF;">
+                            <input type="checkbox" id="wiz-chk-sync" checked style="width:16px;height:16px;" />
                             <div style="flex:1;">
-                                <div style="font-weight:800;color:#0A0A0A;">5. Register Desktop, Start Menu &amp; Windows Taskbar App Shortcuts</div>
-                                <div style="font-size:0.81rem;color:#525252;">Creates separate application launchers for <strong>AGM Billing Counter</strong> and <strong>AGM Inventory &amp; CRM</strong> ready to pin on the Taskbar.</div>
+                                <div style="font-weight:800;color:#0A0A0A;">5. Dual-Cloud DB Sync (Neon + Supabase) &amp; Separate Taskbar App Shortcuts</div>
+                                <div id="wiz-status-sync" style="font-size:0.81rem;color:#525252;">Verifying cloud endpoints &amp; separate Desktop/Taskbar icons for Inventory CRM &amp; Billing Counter...</div>
                             </div>
-                            <span class="badge badge-blue">Taskbar Ready</span>
-                        </label>
+                            <button type="button" class="btn btn-xs" onclick="openSyncTroubleshooter()">Sync Troubleshooter</button>
+                            <button type="button" class="btn btn-xs btn-dark" onclick="repairShortcutsFromWizard()">Create 2 App Shortcuts</button>
+                        </div>
                     </div>
 
                     <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;">
@@ -2885,6 +2890,40 @@
                         <div style="display:flex;justify-content:flex-end;gap:8px;">
                             <button type="button" class="btn btn-primary" style="height:38px;padding:0 22px;font-weight:800;" onclick="finishSystemSetupWizard()">Finish &amp; Launch Workspace &#10003;</button>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SMART SYNC & DATABASE TROUBLESHOOTER POPUP (HOW TO SOLVE + 1-CLICK REDIRECTS) -->
+    <div id="modal-sync-troubleshooter" class="modal-bg">
+        <div class="modal-box" style="width:740px;max-width:96vw;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div class="panel-header" style="background:#0A0A0A;color:#FFFFFF;">
+                <span style="font-weight:800;">Smart Sync, PostgreSQL &amp; Network Troubleshooter</span>
+                <button type="button" class="btn btn-xs" style="background:#FFFFFF;color:#0A0A0A;border:none;" onclick="closeModal('modal-sync-troubleshooter')">Close</button>
+            </div>
+            <div style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+                <div id="sync-diag-banner" style="padding:12px 14px;border:1px solid #0A0A0A;border-radius:7px;background:#FAFAFA;font-size:0.88rem;color:#0A0A0A;">
+                    Running real-time diagnostics across Local PostgreSQL (5433), SQLite WAL, Neon Primary &amp; Supabase Secondary...
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;" id="sync-diag-cards"></div>
+
+                <div class="panel">
+                    <div class="panel-header"><span>Detected Root Cause &amp; Step-by-Step Resolution Guide</span></div>
+                    <div id="sync-diag-issues-list" style="padding:12px;font-size:0.85rem;display:flex;flex-direction:column;gap:6px;"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><span>1-Click Automated Fixes &amp; System Redirects</span></div>
+                    <div style="padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <button type="button" class="btn btn-primary" onclick="runSyncFixAction('retry_sync')">1. Auto-Failover &amp; Sync via Supabase Secondary DB</button>
+                        <button type="button" class="btn btn-dark" onclick="runSyncFixAction('restart_local_pg')">2. Start / Repair Local PostgreSQL 18 (Port 5433)</button>
+                        <button type="button" class="btn" onclick="runSyncFixAction('flush_dns')">3. Flush Windows DNS Cache (Unblock *.neon.tech)</button>
+                        <button type="button" class="btn" onclick="runSyncFixAction('open_network')">4. Open Windows Network &amp; Firewall Settings</button>
+                        <button type="button" class="btn" onclick="runSyncFixAction('open_printers')">5. Open Windows Printers &amp; Spooler Settings</button>
+                        <button type="button" class="btn" onclick="window.open('https://github.com/helloalifstudio-coder/agm-online-owner-dashboard', '_blank')">6. Open Standalone Online Owner Dashboard Repo</button>
                     </div>
                 </div>
             </div>

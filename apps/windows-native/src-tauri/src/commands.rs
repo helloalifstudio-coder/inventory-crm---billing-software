@@ -1,5 +1,6 @@
-use crate::{db, printer, sync, AppState};
+use crate::{db, env_setup, printer, sync, AppState};
 use serde_json::{json, Value};
+use std::process::Command;
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
@@ -264,8 +265,30 @@ pub fn cmd_export_csv(state: State<AppState>, report_type: String) -> Value {
 }
 
 #[tauri::command]
-pub fn cmd_open_companion_window(app: AppHandle, _mode: String) -> Value {
+pub fn cmd_open_companion_window(app: AppHandle, mode: String) -> Value {
+    let want_pos = mode.is_empty() || mode.eq_ignore_ascii_case("billing") || mode.eq_ignore_ascii_case("pos");
+    if let Ok(cur_exe) = std::env::current_exe() {
+        if let Some(dir) = cur_exe.parent() {
+            let target_bin = if want_pos {
+                dir.join("AGM-Billing-Counter.exe")
+            } else {
+                dir.join("AGM-Inventory-CRM.exe")
+            };
+            if target_bin.exists() {
+                if Command::new(&target_bin).current_dir(dir).spawn().is_ok() {
+                    return json!({ "ok": true, "spawnedProcess": target_bin.to_string_lossy() });
+                }
+            } else if want_pos {
+                if Command::new(&cur_exe).arg("--billing").current_dir(dir).spawn().is_ok() {
+                    return json!({ "ok": true, "spawnedProcess": cur_exe.to_string_lossy() });
+                }
+            }
+        }
+    }
+
     if let Some(win) = app.get_webview_window("billing") {
+        let _ = win.show();
+        let _ = win.unminimize();
         let _ = win.set_focus();
         return json!({ "ok": true });
     }
@@ -276,7 +299,11 @@ pub fn cmd_open_companion_window(app: AppHandle, _mode: String) -> Value {
         .center()
         .build()
     {
-        Ok(_) => json!({ "ok": true }),
+        Ok(w) => {
+            let _ = w.show();
+            let _ = w.set_focus();
+            json!({ "ok": true })
+        }
         Err(e) => err_json(e.to_string()),
     }
 }
@@ -287,4 +314,30 @@ pub fn cmd_open_external_url(app: AppHandle, url: String) -> Value {
         Ok(_) => json!({ "ok": true }),
         Err(e) => err_json(e.to_string()),
     }
+}
+
+#[tauri::command]
+pub fn cmd_inspect_system_environment(state: State<AppState>) -> Value {
+    env_setup::inspect_environment(&state)
+}
+
+#[tauri::command]
+pub fn cmd_setup_local_postgres(state: State<AppState>) -> Value {
+    env_setup::provision_local_postgres(&state).unwrap_or_else(err_json)
+}
+
+#[tauri::command]
+pub fn cmd_setup_whatsapp_desktop() -> Value {
+    env_setup::install_or_open_whatsapp()
+}
+
+#[tauri::command]
+pub fn cmd_repair_windows_shortcuts() -> Value {
+    env_setup::create_dual_app_shortcuts().unwrap_or_else(err_json)
+}
+
+#[tauri::command]
+pub async fn cmd_diagnose_and_fix_sync(state: State<'_, AppState>, action: Option<String>) -> Result<Value, String> {
+    let act = action.unwrap_or_else(|| "diagnose".to_string());
+    Ok(env_setup::diagnose_and_fix_sync(&state, &act).await)
 }

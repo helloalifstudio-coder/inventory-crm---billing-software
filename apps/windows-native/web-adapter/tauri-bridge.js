@@ -78,6 +78,11 @@
             return res;
         },
         openCompanionWindow: (mode) => invoke("cmd_open_companion_window", { mode: String(mode || "billing") }),
+        inspectSystemEnvironment: () => invoke("cmd_inspect_system_environment"),
+        setupLocalPostgres: () => invoke("cmd_setup_local_postgres"),
+        setupWhatsappDesktop: () => invoke("cmd_setup_whatsapp_desktop"),
+        repairWindowsShortcuts: () => invoke("cmd_repair_windows_shortcuts"),
+        diagnoseAndFixSync: (action) => invoke("cmd_diagnose_and_fix_sync", { action: String(action || "diagnose") }),
         openWhatsApp: ({ phone, text } = {}) => {
             let digits = String(phone || "").replace(/\D/g, "");
             if (digits.length === 10) digits = "91" + digits;

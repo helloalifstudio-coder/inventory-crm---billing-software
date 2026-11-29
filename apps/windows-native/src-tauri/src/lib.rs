@@ -1,5 +1,6 @@
 pub mod commands;
 pub mod db;
+pub mod env_setup;
 pub mod gst;
 pub mod printer;
 pub mod sync;
@@ -16,17 +17,18 @@ pub struct AppState {
     pub auth_role: Mutex<Option<String>>,
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    run_with_mode("erp");
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run_with_mode(default_mode: &str) {
+    let default_is_pos = default_mode.eq_ignore_ascii_case("pos")
+        || default_mode.eq_ignore_ascii_case("billing");
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(win) = app.get_webview_window("main") {
-                let _ = win.unminimize();
-                let _ = win.set_focus();
-            }
-        }))
-        .setup(|app| {
+        .setup(move |app| {
             let data_dir = app
                 .path()
                 .app_data_dir()
@@ -39,7 +41,8 @@ pub fn run() {
                 .unwrap_or_else(|_| data_dir.join("exports"))
                 .join("AGM_Showroom_Exports");
 
-            db::init_schema(&db_path).map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+            db::init_schema(&db_path)
+                .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
 
             let bg_db = db_path.clone();
             tauri::async_runtime::spawn(async move {
@@ -58,20 +61,30 @@ pub fn run() {
             });
 
             let args: Vec<String> = std::env::args().collect();
-            if args.iter().any(|a| a == "--billing" || a == "--pos") {
-                if let Some(main_win) = app.get_webview_window("main") {
-                    let _ = main_win.hide();
-                }
-                let _ = WebviewWindowBuilder::new(
-                    app,
-                    "billing",
-                    WebviewUrl::App("pos.html".into()),
-                )
-                .title("AGM Billing Counter — Dedicated POS Mode")
-                .inner_size(1340.0, 840.0)
+            let exe_is_pos = std::env::current_exe()
+                .ok()
+                .and_then(|p| p.file_name().map(|s| s.to_string_lossy().to_lowercase()))
+                .map(|n| n.contains("billing") || n.contains("pos"))
+                .unwrap_or(false);
+            let is_pos = default_is_pos
+                || exe_is_pos
+                || args.iter().any(|a| a == "--billing" || a == "--pos");
+
+            let (page_url, win_title) = if is_pos {
+                ("pos.html", "AGM Billing Counter — Dedicated POS Terminal")
+            } else {
+                ("index.html", "AGM Showroom Inventory & CRM — Back-Office Suite")
+            };
+
+            let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::App(page_url.into()))
+                .title(win_title)
+                .inner_size(1380.0, 860.0)
+                .min_inner_size(980.0, 680.0)
                 .center()
-                .build();
-            }
+                .build()?;
+
+            let _ = win.show();
+            let _ = win.set_focus();
 
             Ok(())
         })
@@ -114,6 +127,11 @@ pub fn run() {
             commands::cmd_export_csv,
             commands::cmd_open_companion_window,
             commands::cmd_open_external_url,
+            commands::cmd_inspect_system_environment,
+            commands::cmd_setup_local_postgres,
+            commands::cmd_setup_whatsapp_desktop,
+            commands::cmd_repair_windows_shortcuts,
+            commands::cmd_diagnose_and_fix_sync,
         ])
         .run(tauri::generate_context!())
         .expect("error while running AGM Showroom Suite");

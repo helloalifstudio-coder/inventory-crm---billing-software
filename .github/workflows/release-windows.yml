@@ -40,16 +40,19 @@ jobs:
         working-directory: apps/windows-native/src-tauri
         run: cargo test --verbose
 
-      - name: Build Tauri v2 Native Windows Installers (NSIS .exe + WiX .msi)
+      - name: Build Tauri v2 Native Windows Installers & Both Separate Executables
         working-directory: apps/windows-native/src-tauri
-        run: npx --yes @tauri-apps/cli@2 build
+        run: |
+          npx --yes @tauri-apps/cli@2 build
+          cargo build --release --bin AGM-Billing-Counter
 
-      - name: Upload Windows .exe and .msi Installers
+      - name: Upload Windows .exe and .msi Installers (Inventory CRM + Billing Counter)
         uses: actions/upload-artifact@v4
         with:
           name: AGM-Showroom-Suite-Windows-x64
           path: |
             apps/windows-native/src-tauri/target/release/bundle/nsis/*.exe
             apps/windows-native/src-tauri/target/release/bundle/msi/*.msi
-            apps/windows-native/src-tauri/target/release/agm-showroom-suite.exe
+            apps/windows-native/src-tauri/target/release/AGM-Inventory-CRM.exe
+            apps/windows-native/src-tauri/target/release/AGM-Billing-Counter.exe
           if-no-files-found: error
