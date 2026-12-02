@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0A0A0A" />
 <link rel="manifest" href="/manifest.json" />
-<link rel="icon" type="image/png" href="/assets/app_icon.png" />
+<link rel="icon" type="image/png" href="assets/app_icon.png" />
 <title>Billing Counter</title>
 <style>
     @font-face {
         font-family: "Aref Ruqaa";
-        src: url("/assets/fonts/ArefRuqaa-Bold.ttf") format("truetype");
+        src: url("assets/fonts/ArefRuqaa-Bold.ttf") format("truetype");
         font-weight: 700;
         font-style: normal;
         font-display: swap;
@@ -18,7 +18,7 @@
 
     @font-face {
         font-family: "Amiri";
-        src: url("/assets/fonts/Amiri-Regular.ttf") format("truetype");
+        src: url("assets/fonts/Amiri-Regular.ttf") format("truetype");
         font-weight: 400;
         font-style: normal;
         font-display: swap;
@@ -888,16 +888,50 @@
     }
 
     @media print {
+        body {
+            background: #FFF !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
         body * { visibility: hidden !important; }
         #printable-area, #printable-area *,
+        #thermal-paper, #thermal-paper *,
         #erp-receipt-paper-host, #erp-receipt-paper-host * { visibility: visible !important; }
+        #modal-pos-receipt.modal-bg,
+        #modal-erp-receipt.modal-bg {
+            display: block !important;
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            height: auto !important;
+            background: transparent !important;
+            backdrop-filter: none !important;
+            z-index: 999999 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .modal-box {
+            border: none !important;
+            box-shadow: none !important;
+            background: #FFF !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        .modal-header, .panel-header, .btn, button, .topbar, .dmart-pos-layout {
+            display: none !important;
+        }
         #printable-area, #erp-receipt-paper-host {
-            position: fixed !important;
+            position: absolute !important;
             left: 0 !important;
             top: 0 !important;
             width: 100% !important;
             background: #FFF !important;
             box-shadow: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
         }
     }
 
@@ -1430,6 +1464,13 @@
     .dmart-lookup-dropdown.open {
         display: block;
     }
+    @keyframes agmSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    .agm-spinning {
+        animation: agmSpin 0.65s linear infinite;
+    }
     .dmart-ledger-panel {
         flex: 1;
         min-height: 0;
@@ -1625,6 +1666,8 @@
         background: #FFFFFF !important;
         color: #0A0A0A !important;
         border-bottom: 1px solid #E5E5E5 !important;
+        padding-right: 152px !important;
+        -webkit-app-region: drag;
     }
     body.interface-pos .topbar-title {
         color: #0A0A0A !important;
@@ -1636,6 +1679,18 @@
         color: #0A0A0A !important;
         border: 1px solid #D4D4D4 !important;
         border-radius: 6px !important;
+        height: 31px !important;
+        padding: 0 11px !important;
+        font-family: inherit !important;
+        font-size: 0.85rem !important;
+        font-weight: 700 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        -webkit-app-region: no-drag;
         transition: all 0.14s ease;
     }
     body.interface-pos .pos-cmd-btn:hover {
@@ -1737,6 +1792,101 @@
         color: #737373;
     }
 
+    /* NATIVE DESKTOP TOAST NOTIFICATIONS & COMMAND PALETTE */
+    #agm-toast-host {
+        position: fixed;
+        bottom: 42px;
+        right: 18px;
+        z-index: 98000;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+        max-width: 390px;
+    }
+    .agm-toast {
+        pointer-events: auto;
+        background: #0A0A0A;
+        color: #FFFFFF;
+        border: 1px solid #262626;
+        border-radius: 8px;
+        padding: 11px 14px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 1.4;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        animation: agmToastIn 0.18s ease-out;
+        white-space: pre-line;
+    }
+    .agm-toast.toast-error {
+        background: #FFFFFF;
+        color: #991B1B;
+        border: 2px solid #991B1B;
+    }
+    @keyframes agmToastIn {
+        from { opacity: 0; transform: translateY(10px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cmdk-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+    .cmdk-row:hover {
+        background: #F5F5F5;
+        border-color: #E5E5E5;
+    }
+    .topbar-app-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        -webkit-app-region: no-drag;
+    }
+    .topbar-app-brand img {
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+        display: block;
+    }
+    .kbd-pill {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        padding: 1px 5px;
+        border: 1px solid #D4D4D4;
+        border-radius: 4px;
+        background: #FAFAFA;
+        color: #525252;
+    }
+
+
+    /* v8.6 UNIVERSAL MULTI-SCREEN RESPONSIVE LAYER */
+    html, body { max-width: 100vw; overflow-x: hidden; }
+    .app-shell, .main-area, .content, .panel, .card, .pos-layout, .billing-grid { min-width: 0; }
+    .table-wrap, .table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .modal-box { max-width: min(94vw, 760px) !important; max-height: 92vh; overflow-y: auto; }
+    @media (max-width: 1360px) {
+        .sidebar { width: 200px !important; }
+        .form-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .kpi-grid, .stats-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; }
+    }
+    @media (max-width: 1040px) {
+        .sidebar { width: 64px !important; overflow: hidden; }
+        .sidebar .nav-item span, .sidebar .brand-text { display: none !important; }
+        .sidebar .nav-item { justify-content: center; padding: 10px 6px !important; }
+        .pos-layout, .billing-grid, .split-grid { grid-template-columns: 1fr !important; height: auto !important; }
+        .topbar { flex-wrap: wrap; height: auto !important; padding: 8px 12px !important; }
+    }
+    @media (max-width: 780px) {
+        .form-grid-3, .form-grid-2, .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
+        .kpi-grid, .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
 </style>
 </head>
 <body class="interface-pos">
@@ -1754,7 +1904,7 @@
     <!-- SECURE PIN LOCK SCREEN (OWNER / STAFF) -->
     <div id="pin-login-overlay">
         <div class="pin-card">
-            <img src="/assets/app_icon.png" alt="App Icon" />
+            <img src="assets/app_icon.png" alt="App Icon" />
             <h2 style="font-size:1.2rem;margin-bottom:4px;color:#0A0A0A;">Showroom Access PIN</h2>
             <p style="font-size:0.86rem;color:#64748B;margin-bottom:16px;">Enter Owner PIN or Staff Counter PIN to unlock.</p>
             <input type="password" id="login-pin-input" class="input mono" style="width:100%;height:40px;font-size:1.1rem;text-align:center;letter-spacing:4px;margin-bottom:10px;" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" onkeydown="if(event.key==='Enter') submitPinLogin()" />
@@ -1771,18 +1921,42 @@
         <div class="workspace">
 
             <!-- CLEAN SINGLE HEADER BAR (NO EXPORT/ADD SKU BUTTONS BESIDE OVERVIEW HEADING) -->
-                                                <header class="topbar" style="height:48px;">
-                <div class="topbar-title" id="topbar-title" style="font-size:1.12rem;font-weight:700;">Billing Counter</div>
-                <div class="topbar-actions" id="topbar-context-actions" style="display:flex;align-items:center;gap:8px;-webkit-app-region:no-drag;">
-                    <button type="button" class="pos-cmd-btn" onclick="openSystemSetupWizard()">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <header class="topbar" style="height:48px;">
+                <div class="topbar-app-brand">
+                    <img src="assets/pos_icon.png" alt="Billing Counter" />
+                    <div class="topbar-title" id="topbar-title" style="font-size:1.1rem;font-weight:800;">Billing Counter</div>
+                </div>
+                <div class="topbar-actions" id="topbar-context-actions" style="display:flex;align-items:center;gap:7px;-webkit-app-region:no-drag;">
+                    <button type="button" class="pos-cmd-btn" onclick="openCommandPalette()" title="Quick Jump Anywhere (Ctrl+K)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <span>Quick Find</span>
+                        <span class="kbd-pill">Ctrl+K</span>
+                    </button>
+                    <button type="button" class="pos-cmd-btn" onclick="openSystemSetupWizard()" title="Open Automated Environment &amp; Hardware Setup Wizard">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                         <span>Setup Wizard</span>
                     </button>
-                    <button type="button" class="pos-cmd-btn" onclick="openRetailOpsModal('rtab-returns')">
+                    <button type="button" class="pos-cmd-btn" onclick="openHardwareDiagnosticsModal()" title="Diagnose Monitors, Printers, Mouse, Keyboard, Barcode Scanners &amp; USB Pendrives">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        <span>Devices</span>
+                    </button>
+                    <button type="button" class="pos-cmd-btn" onclick="openSyncTroubleshooter()" title="PostgreSQL, Printer &amp; Cloud Sync Troubleshooter">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span>Troubleshoot</span>
+                    </button>
+                    <button type="button" class="pos-cmd-btn" id="btn-held-carts" onclick="openHeldCartsModal()" title="View Parked / Held Customer Bills">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        <span>Held (0)</span>
+                    </button>
+                    <button type="button" class="pos-cmd-btn" onclick="openRecentBillsModal()" title="View Recent Bills &amp; Reprint Thermal Receipt">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>Recent Bills</span>
+                    </button>
+                    <button type="button" class="pos-cmd-btn" onclick="openRetailOpsModal('rtab-returns')" title="Returns, Credit Notes, Shifts, GRN &amp; Alterations">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
                         <span>Returns / Shifts</span>
                     </button>
-                    <button type="button" class="pos-cmd-btn" id="btn-pos-settings-toggle" onclick="togglePosSettingsView()">
+                    <button type="button" class="pos-cmd-btn" id="btn-pos-settings-toggle" onclick="togglePosSettingsView()" style="background:#0A0A0A!important;color:#FFFFFF!important;border-color:#0A0A0A!important;" title="Configure Store, 58mm Thermal Printer, WhatsApp, SMS &amp; Database">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                         <span>Settings</span>
                     </button>
@@ -1909,8 +2083,8 @@
                         <div class="dmart-left-col">
                             <div class="dmart-search-bar">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                                <input type="text" id="pos-scan" class="input" style="flex:1;font-weight:600;" placeholder="Search by Garment Name, SKU, Size or Colour (No Scanner Needed)..." onkeydown="onBarcodeKey(event)" oninput="renderPosLookup()" onfocus="renderPosLookup()" />
-                                <select id="pos-cat-select" class="select" style="width:175px;" onchange="renderPosLookup()">
+                                <input type="text" id="pos-scan" class="input" style="flex:1;font-weight:600;" placeholder="Search by Garment Name, SKU, Size or Colour (No Scanner Needed)..." onkeydown="onBarcodeKey(event)" oninput="renderPosLookup()" onfocus="openPosLookup()" />
+                                <select id="pos-cat-select" class="select" style="width:175px;" onchange="onPosCategoryChange()">
                                     <option value="ALL">All Categories</option>
                                     <option value="Handwork Sherwani">Handwork Sherwani</option>
                                     <option value="Plain Sherwani">Plain Sherwani</option>
@@ -1920,11 +2094,15 @@
                                     <option value="Tobh">Tobh</option>
                                     <option value="Handwork Suits">Handwork Suits</option>
                                     <option value="Plain Suits">Plain Suits</option>
+                                    <option value="Raw Fabrics / Meters">Raw Fabrics / Meters</option>
                                     <option value="Jooti">Jooti</option>
                                     <option value="Pagdi">Pagdi</option>
                                     <option value="Sadiri">Sadiri</option>
                                     <option value="Kids Wear">Kids Wear</option>
                                 </select>
+                                <button type="button" class="btn" id="btn-sync-crm" onclick="refreshPosCatalog()" title="Refresh Inventory &amp; Categories (F5)" aria-label="Refresh Inventory" style="background:#0F172A;color:#FFFFFF;border:1px solid #334155;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <svg id="sync-crm-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                </button>
                                 <button type="button" class="btn btn-dark" onclick="togglePosBrowseAll()">Browse All Stock</button>
                             </div>
 
@@ -1980,19 +2158,18 @@
                             <div class="dmart-dock-section" style="padding:7px 10px;">
                                 <div class="dmart-sec-title" style="margin-bottom:4px;">Customer Details</div>
                                 <div style="display:flex;flex-direction:column;gap:5px;">
-                                    <div class="ctrl-box">
-                                        <label>Mobile Number *</label>
-                                        <input type="text" id="pos-phone" class="input mono" style="width:100%;height:28px;" placeholder="10-digit Mobile (Enter for Name)" oninput="onCustomerPhoneInput(this.value)" onkeydown="onCustomerFieldKey(event, 'phone')" />
+                                    <div class="ctrl-box" style="position:relative;">
+                                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                                            <label>Mobile Number *</label>
+                                            <span id="pos-cust-status" style="font-size:0.7rem;font-weight:700;color:#22C55E;display:none;"></span>
+                                        </div>
+                                        <input type="text" id="pos-phone" class="input mono" style="width:100%;height:28px;" placeholder="10-digit Mobile (Enter for Name)" oninput="onCustomerQuickSearch(this.value, 'phone')" onkeydown="onCustomerFieldKey(event, 'phone')" autocomplete="off" />
+                                        <div id="pos-cust-suggestions" class="typeahead-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:999;background:#1E293B;border:1px solid #334155;border-radius:4px;max-height:180px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,0.5);"></div>
                                     </div>
-                                    <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:5px;">
-                                        <div class="ctrl-box">
-                                            <label>Customer Full Name</label>
-                                            <input type="text" id="pos-name" class="input" style="width:100%;height:28px;" placeholder="Full Name" oninput="renderThermalPreview()" onkeydown="onCustomerFieldKey(event, 'name')" />
-                                        </div>
-                                        <div class="ctrl-box">
-                                            <label>City / Area</label>
-                                            <input type="text" id="pos-city" class="input" style="width:100%;height:28px;" placeholder="City" onkeydown="onCustomerFieldKey(event, 'city')" />
-                                        </div>
+                                    <div class="ctrl-box">
+                                        <label>Customer Full Name</label>
+                                        <input type="text" id="pos-name" class="input" style="width:100%;height:28px;" placeholder="Full Name" oninput="onCustomerQuickSearch(this.value, 'name')" onkeydown="onCustomerFieldKey(event, 'name')" />
+                                        <input type="hidden" id="pos-city" value="" />
                                     </div>
                                 </div>
                             </div>
@@ -2008,8 +2185,15 @@
                                         </select>
                                     </div>
                                     <div class="ctrl-box">
-                                        <label>Discount (&#8377;)</label>
-                                        <input type="number" id="pos-discount" class="input mono" style="width:100%;height:28px;" value="0" min="0" step="10" oninput="recalcCart()" />
+                                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                                            <label>Discount</label>
+                                            <div style="display:inline-flex;border:1px solid #334155;border-radius:3px;overflow:hidden;height:18px;">
+                                                <button type="button" id="btn-disc-flat" class="disc-toggle" onclick="setDiscountType('flat')" style="padding:0 6px;font-size:0.68rem;background:#3B82F6;color:#FFFFFF;border:none;cursor:pointer;font-weight:700;">&#8377;</button>
+                                                <button type="button" id="btn-disc-pct" class="disc-toggle" onclick="setDiscountType('percent')" style="padding:0 6px;font-size:0.68rem;background:#334155;color:#94A3B8;border:none;cursor:pointer;font-weight:700;">%</button>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" id="pos-discount-type" value="flat" />
+                                        <input type="number" id="pos-discount" class="input mono" style="width:100%;height:28px;" value="0" min="0" step="1" oninput="recalcCart()" />
                                     </div>
                                     <div class="ctrl-box">
                                         <label>GST Slab Mode</label>
@@ -2347,9 +2531,10 @@
                 <section id="view-settings" class="view-pane">
                     <div class="settings-tabs">
                         <button type="button" class="settings-tab active" data-stab="stab-general" onclick="switchSettingsTab('stab-general')">General &amp; Typography</button>
-                        <button type="button" class="settings-tab" data-stab="stab-printer" onclick="switchSettingsTab('stab-printer')">Printer &amp; Android TV</button>
+                        <button type="button" class="settings-tab" data-stab="stab-printer" onclick="switchSettingsTab('stab-printer')">58mm / 80mm Printer &amp; Hardware</button>
                         <button type="button" class="settings-tab" data-stab="stab-automations" onclick="switchSettingsTab('stab-automations')">WhatsApp &amp; SMS</button>
-                        </div>
+                        <button type="button" class="settings-tab" data-stab="stab-cloud" onclick="switchSettingsTab('stab-cloud')">Database, Backup &amp; Cloud Sync</button>
+                    </div>
 
                     <!-- TAB 1: GENERAL & TYPOGRAPHY -->
                     <div id="stab-general" class="settings-tab-pane active">
@@ -2425,7 +2610,38 @@
                                         </div>
                                         <div class="field">
                                             <label>Custom Receipt Watermark (Blur)</label>
-                                            <input type="text" id="set-watermark" class="input" placeholder="e.g. NOMAAN BROTHERS" oninput="localStorage.setItem('pos_receipt_watermark', this.value); renderThermalPreview();" />
+                                            <input type="text" id="set-watermark" class="input" placeholder="e.g. GROOM'S GALLERY" oninput="localStorage.setItem('pos_receipt_watermark', this.value); renderThermalPreview();" />
+                                        </div>
+                                        <div class="field" style="display:flex;align-items:center;gap:8px;padding-top:16px;">
+                                            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;">
+                                                <input type="checkbox" id="set-show-gstin" checked onchange="renderThermalPreview()" />
+                                                <span>Show GSTIN on Receipt</span>
+                                            </label>
+                                        </div>
+                                        <div class="field">
+                                            <label>Custom Receipt Footer Text</label>
+                                            <input type="text" id="set-receipt-footer" class="input" placeholder="e.g. Thank you for visiting Groom's Gallery!" oninput="renderThermalPreview()" />
+                                        </div>
+                                        <div class="field">
+                                            <label>Instagram Handle (Printed on Bill)</label>
+                                            <input type="text" id="set-instagram" class="input" placeholder="@grooms_gallery" oninput="renderThermalPreview()" />
+                                        </div>
+                                        <div class="field">
+                                            <label>Website URL (Printed on Bill)</label>
+                                            <input type="text" id="set-website" class="input" placeholder="groomsgallery.in" oninput="renderThermalPreview()" />
+                                        </div>
+                                        <div class="field">
+                                            <label>Dynamic QR Code on Thermal Receipt</label>
+                                            <select id="set-qr-type" class="select" onchange="renderThermalPreview()">
+                                                <option value="none">None (No QR)</option>
+                                                <option value="upi">UPI Payment QR (Scan &amp; Pay)</option>
+                                                <option value="website">Website Link QR</option>
+                                                <option value="instagram">Instagram Profile QR</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label>UPI ID (For Payment QR Code)</label>
+                                            <input type="text" id="set-upi-id" class="input mono" placeholder="e.g. groomsgallery@okaxis" oninput="renderThermalPreview()" />
                                         </div>
                                     </div>
                                     <div style="margin-top:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -2500,10 +2716,27 @@
                                         <div class="field" style="grid-column:span 3;">
                                             <label>WhatsApp Delivery Mode</label>
                                             <select id="auto-wa-mode" class="select" onchange="toggleWhatsappModeFields()">
-                                                <option value="wa_link">WhatsApp Direct Link (Free &mdash; Opens WhatsApp on Phone/PC)</option>
+                                                <option value="wa_session" selected>WhatsApp Web Linked Session (Scan QR Once &mdash; Headless Auto-Send)</option>
+                                                <option value="wa_link">WhatsApp Direct Protocol / Link (Free &mdash; Desktop App or Web)</option>
+                                                <option value="waha">WAHA Open-Source Local Server (devlikeapro/waha &mdash; Zero-Click QR)</option>
+                                                <option value="evolution_api">Evolution API Open-Source (EvolutionAPI/evolution-api &mdash; Zero-Click)</option>
                                                 <option value="cloud_api">Official Meta WhatsApp Business Cloud API (Zero-Click)</option>
                                                 <option value="webhook">Custom Webhook (Interakt / Wati / AiSensy / n8n)</option>
                                             </select>
+                                        </div>
+                                        <div id="wa-session-manager-box" style="grid-column:span 3;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:6px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
+                                            <div>
+                                                <div style="font-weight:700;font-size:0.86rem;color:#0F172A;display:flex;align-items:center;gap:6px;">
+                                                    <span id="wa-session-dot" style="width:9px;height:9px;border-radius:50%;background:#F59E0B;display:inline-block;"></span>
+                                                    <span id="wa-session-status-text">WhatsApp Web Session (Click Link to Scan QR)</span>
+                                                </div>
+                                                <div style="font-size:0.75rem;color:#64748B;margin-top:2px;">Scan the QR code once with your phone. Once linked, receipts dispatch automatically in the background.</div>
+                                            </div>
+                                            <div style="display:flex;gap:6px;">
+                                                <button type="button" class="btn btn-xs btn-primary" onclick="openWhatsAppSessionLinkWindow()" style="font-weight:700;">📱 Link WhatsApp (Scan QR)</button>
+                                                <button type="button" class="btn btn-xs" onclick="checkWhatsAppSessionStatus()" title="Refresh Link Status">🔄 Status</button>
+                                                <button type="button" class="btn btn-xs" onclick="disconnectWhatsAppSession()" title="Log out WhatsApp Web">Logout</button>
+                                            </div>
                                         </div>
                                         <div class="field wa-api-field" style="grid-column:span 2;display:none;">
                                             <label>Webhook URL / API Endpoint</label>
@@ -2541,8 +2774,10 @@
                                         <div class="field">
                                             <label>SMS Gateway</label>
                                             <select id="auto-sms-provider" class="select">
-                                                <option value="fast2sms">Fast2SMS</option>
-                                                <option value="msg91">MSG91</option>
+                                                <option value="android_sms_gw">Android SMS Gateway Open-Source (Free Shop SIM over Wi-Fi)</option>
+                                                <option value="textbee">TextBee Open-Source Android SMS (vernu/textbee)</option>
+                                                <option value="fast2sms">Fast2SMS (India DLT)</option>
+                                                <option value="msg91">MSG91 (India DLT)</option>
                                             </select>
                                         </div>
                                         <div class="field">
@@ -2590,9 +2825,59 @@
                         </div>
                     </div>
 
+                    <!-- TAB 4: DATABASE, BACKUP & CLOUD SYNC -->
+                    <div id="stab-cloud" class="settings-tab-pane">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+                            <div class="panel">
+                                <div class="panel-header">
+                                    <span>Local Database &amp; 1-Click Backup</span>
+                                    <span class="badge badge-green">PostgreSQL 18 / SQLite WAL Active</span>
+                                </div>
+                                <div style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+                                    <div style="font-size:0.88rem;color:var(--text-secondary);">
+                                        All bills, customer profiles, stock levels, returns, credit notes, and cashier shift reports are stored locally on this PC (`127.0.0.1:5433` PostgreSQL 18 / SQLite WAL) with zero internet dependency.
+                                    </div>
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                        <button type="button" id="btn-settings-backup" class="btn btn-primary" onclick="runBackup()">Backup Local Database Now</button>
+                                        <button type="button" class="btn btn-dark" onclick="openSystemSetupWizard()">Open Automated Environment Wizard</button>
+                                        <button type="button" class="btn" onclick="openSyncTroubleshooter()">Open Sync &amp; DB Troubleshooter</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="panel">
+                                <div class="panel-header">
+                                    <span>Direct Neon / Online PostgreSQL Cloud Sync</span>
+                                    <label class="toggle-row" style="font-size:0.84rem;">
+                                        <input type="checkbox" id="auto-cloud-enabled" />
+                                        <span>Auto-Sync Every 60s</span>
+                                    </label>
+                                </div>
+                                <div style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+                                    <div class="field">
+                                        <label>Neon / Online PostgreSQL Connection String (`postgresql://...`)</label>
+                                        <input type="password" id="auto-cloud-url" class="input mono" placeholder="postgresql://neondb_owner:...@ep-xxx.neon.tech/neondb?sslmode=require" />
+                                    </div>
+                                    <div class="field">
+                                        <label>Optional Sync Secret (Only needed for HTTPS Webhook mode)</label>
+                                        <div style="display:flex;gap:6px;">
+                                            <input type="text" id="auto-cloud-secret" class="input mono" style="flex:1;" placeholder="Optional..." />
+                                            <button type="button" class="btn" onclick="testNeonDbConnection()">Test Neon Connection</button>
+                                        </div>
+                                    </div>
+                                    <div id="neon-test-status" style="font-size:0.8rem;color:var(--text-secondary);">Paste your Neon PostgreSQL connection string above. Your Standalone Online Owner Dashboard reads directly from the same Neon DB.</div>
+                                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                                        <button type="button" id="btn-sync-sec" class="btn btn-dark" onclick="runSyncSecondary()">Sync All Tables to Neon Now</button>
+                                        <button type="button" class="btn btn-primary" onclick="saveAutomationForm()">Save Neon Sync Settings</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <footer class="agm-settings-footer">
                         <a href="https://alif-growth-media.vercel.app/" target="_blank" rel="noopener noreferrer" class="agm-brand-link" title="Visit Alif Growth Media">
-                            <img src="/assets/alif-growth-media-logo.png" alt="Alif Growth Media" />
+                            <img src="assets/alif-growth-media-logo.png" alt="Alif Growth Media" />
                             <span><span class="agm-powered-muted">Powered by</span> <strong class="agm-brand-name">Alif Growth Media</strong></span>
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><polyline points="7 7 17 7 17 17"/></svg>
                         </a>
@@ -2896,6 +3181,50 @@
         </div>
     </div>
 
+    <!-- MODAL: CONNECTED HARDWARE & DEVICE DIAGNOSTICS CENTER -->
+    <div id="modal-hardware-diagnostics" class="modal-bg">
+        <div class="modal-box" style="width:820px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div class="panel-header" style="background:#0A0A0A;color:#FFFFFF;">
+                <span style="font-weight:800;">Connected Hardware &amp; Windows Device Diagnostics Center</span>
+                <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-xs" style="background:#FFFFFF;color:#0A0A0A;border:none;" onclick="refreshHardwareDiagnostics()">Rescan All Devices</button>
+                    <button type="button" class="btn btn-xs" style="background:#FFFFFF;color:#0A0A0A;border:none;" onclick="closeModal('modal-hardware-diagnostics')">Close</button>
+                </div>
+            </div>
+            <div style="padding:16px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px;">
+                <div id="hw-diag-summary" style="padding:10px 12px;border:1px solid #0A0A0A;border-radius:6px;background:#FAFAFA;font-size:0.86rem;">
+                    Scanning connected Monitors, Printers, Mouse, Keyboard, Barcode Scanners, USB Pendrives &amp; Runtimes...
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="panel">
+                        <div class="panel-header"><span>Monitors &amp; Display Adapters</span></div>
+                        <div id="hw-list-monitors" style="padding:10px;font-size:0.83rem;display:flex;flex-direction:column;gap:6px;"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span>Thermal &amp; Office Printers</span>
+                            <button type="button" class="btn btn-xs" onclick="printTestReceipt('58mm')">Test 58mm</button>
+                        </div>
+                        <div id="hw-list-printers" style="padding:10px;font-size:0.83rem;display:flex;flex-direction:column;gap:6px;"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header"><span>USB Pendrives &amp; Storage (1-Click USB Backup)</span></div>
+                        <div id="hw-list-usb" style="padding:10px;font-size:0.83rem;display:flex;flex-direction:column;gap:6px;"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header"><span>Mouse, Keyboard &amp; USB Barcode Scanners</span></div>
+                        <div id="hw-list-inputs" style="padding:10px;font-size:0.83rem;display:flex;flex-direction:column;gap:6px;"></div>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #D4D4D4;border-radius:6px;background:#FAFAFA;">
+                    <strong style="font-size:0.82rem;white-space:nowrap;">Live Barcode Scanner Test:</strong>
+                    <input type="text" id="hw-scanner-test" class="input mono" style="flex:1;height:28px;" placeholder="Click here and scan any garment barcode to verify USB HID scanner..." />
+                    <button type="button" class="btn btn-xs" onclick="runSyncFixAction('open_printers')">Windows Printers</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: SMART SYNC & DATABASE TROUBLESHOOTER POPUP (HOW TO SOLVE + 1-CLICK REDIRECTS) -->
     <div id="modal-sync-troubleshooter" class="modal-bg">
         <div class="modal-box" style="width:740px;max-width:96vw;background:#FFFFFF;border:2px solid #0A0A0A;">
@@ -3177,6 +3506,20 @@
             <div class="thermal-container" style="max-height:78vh;overflow-y:auto;padding:16px;">
                 <div id="erp-receipt-paper-host"></div>
             </div>
+        </div>
+    </div>
+
+    <!-- NATIVE MONOCHROME TOAST STACK & CTRL+K QUICK COMMAND PALETTE -->
+    <div id="agm-toast-host" aria-live="polite"></div>
+
+    <div id="modal-command-palette" class="modal-bg">
+        <div class="modal-box" style="width:580px;max-width:95vw;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div style="padding:10px 14px;border-bottom:1px solid #E5E5E5;display:flex;align-items:center;gap:10px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="cmdk-input" class="input" style="flex:1;border:none!important;box-shadow:none!important;font-size:0.96rem;font-weight:600;" placeholder="Type command, SKU, customer name or bill no..." oninput="renderCommandPalette()" onkeydown="onCmdkKey(event)" />
+                <button type="button" class="btn btn-xs" onclick="closeModal('modal-command-palette')">ESC</button>
+            </div>
+            <div id="cmdk-results" style="max-height:360px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px;"></div>
         </div>
     </div>
 

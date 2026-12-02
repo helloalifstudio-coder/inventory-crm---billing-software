@@ -1,6 +1,6 @@
 {
   "name": "Billing Counter",
-  "short_name": "Billing POS",
+  "short_name": "Billing Counter",
   "description": "Counter POS Billing, Thermal Receipt & Instant WhatsApp Dispatch — Powered by Alif Growth Media",
   "start_url": "/",
   "display": "standalone",

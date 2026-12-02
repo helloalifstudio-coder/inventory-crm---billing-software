@@ -156,7 +156,8 @@ module.exports = async function handler(req, res) {
             const customerCity = String(data.customer_city || "").trim();
             const customerGstin = String(data.customer_gstin || "").trim();
             const paymentMode = String(data.payment_mode || "Cash").trim();
-            const billDiscount = Math.max(0, Number(data.bill_discount || 0));
+            const discountType = data.discount_type || "flat";
+            const rawDiscount = Math.max(0, Number(data.bill_discount || 0));
             const isIgst = Boolean(data.is_igst);
             const creditNoteCode = String(data.credit_note_no || "").trim().toUpperCase();
 
@@ -164,7 +165,7 @@ module.exports = async function handler(req, res) {
             const rawLines = [];
             let grossLinesTotal = 0;
             for (const line of cartLines) {
-                const qty = Math.max(1, Math.floor(Number(line.qty || 1)));
+                const qty = Math.max(0.001, parseFloat(line.qty) || 1);
                 const unitPrice = Math.max(0, Number(line.selling_price || 0));
                 const lineDisc = Math.max(0, Number(line.line_discount || 0));
                 const grossLine = Math.max(0, unitPrice * qty - lineDisc);
@@ -178,10 +179,16 @@ module.exports = async function handler(req, res) {
                     colour: String(line.colour || "").trim(),
                     hsn_code: String(line.hsn_code || "6203").trim(),
                     qty,
+                    uom: String(line.uom || "Pcs").trim(),
                     unit_price: unitPrice,
                     line_discount: lineDisc,
                     gross_line: grossLine,
                 });
+            }
+
+            let billDiscount = rawDiscount;
+            if (discountType === "percent") {
+                billDiscount = Number(((grossLinesTotal * rawDiscount) / 100).toFixed(2));
             }
 
             let subtotal = 0, totalLineDisc = 0, taxableSum = 0, cgstSum = 0, sgstSum = 0, igstSum = 0, grandTotal = 0, totalQty = 0;
@@ -262,10 +269,20 @@ module.exports = async function handler(req, res) {
             let out = null;
             let billNo = "";
             for (let attempt = 0; attempt < 3; attempt++) {
-                const seqRes = await queryRead(
-                    "SELECT GREATEST(nextval('bill_no_seq'), COALESCE((SELECT MAX(id) FROM bills), 0) + 1)::bigint AS seq_no"
-                );
-                const seqNo = Number(seqRes.rows[0]?.seq_no || Date.now());
+                let seqNo;
+                try {
+                    const sRes = await queryRead("SELECT last_val FROM bill_sequence WHERE id = 1");
+                    if (sRes.rows.length) {
+                        const upRes = await queryRead("UPDATE bill_sequence SET last_val = last_val + 1 WHERE id = 1 RETURNING last_val");
+                        seqNo = Number(upRes.rows[0].last_val);
+                    } else {
+                        const mRes = await queryRead("SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM bills");
+                        seqNo = Number(mRes.rows[0].next_id);
+                    }
+                } catch (_) {
+                    const mRes = await queryRead("SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM bills");
+                    seqNo = Number(mRes.rows[0].next_id);
+                }
                 billNo = `${settings.bill_prefix || "INV-"}${String(seqNo).padStart(5, "0")}`;
 
                 try {
@@ -379,6 +396,72 @@ module.exports = async function handler(req, res) {
                 mirrored: out.mirrored,
                 notifications: notif,
             });
+        }
+
+        if (req.method === "DELETE") {
+            const billId = req.query.id ? Number(req.query.id) : null;
+            const billNo = req.query.bill_no ? String(req.query.bill_no).trim() : null;
+            if (!billId && !billNo) {
+                return res.status(400).json({ ok: false, error: "bill id or bill_no required" });
+            }
+
+            const bRes = billId
+                ? await queryRead("SELECT * FROM bills WHERE id = $1 LIMIT 1", [billId])
+                : await queryRead("SELECT * FROM bills WHERE bill_no = $1 LIMIT 1", [billNo]);
+            const targetBill = bRes.rows[0];
+            if (!targetBill) {
+                return res.status(404).json({ ok: false, error: "Bill not found" });
+            }
+
+            const itemsRes = await queryRead("SELECT * FROM bill_items WHERE bill_id = $1", [targetBill.id]);
+            const billItems = itemsRes.rows;
+
+            const out = await runDualWrite(async (client) => {
+                // Restock items
+                for (const it of billItems) {
+                    if (it.sku) {
+                        const gUp = await client.query(
+                            `UPDATE garments SET stock_qty = stock_qty + $1, total_sold = GREATEST(0, total_sold - $1), updated_at = CURRENT_TIMESTAMP WHERE sku = $2 RETURNING id, stock_qty`,
+                            [Number(it.qty || 1), it.sku]
+                        );
+                        if (gUp.rows[0]?.id) {
+                            await client.query(
+                                `INSERT INTO stock_ledger (garment_id, sku, change_qty, balance_after, movement_type, reference_no, remarks)
+                                 VALUES ($1, $2, $3, $4, 'VOID_RESTOCK', $5, $6)`,
+                                [gUp.rows[0].id, it.sku, Number(it.qty || 1), gUp.rows[0].stock_qty, targetBill.bill_no, `Bill ${targetBill.bill_no} Voided/Deleted`]
+                            );
+                        }
+                    }
+                }
+
+                // Reverse shift sales if shift still open
+                if (targetBill.shift_id) {
+                    await client.query(
+                        `UPDATE cash_shifts
+                         SET cash_sales = GREATEST(0, cash_sales - $1),
+                             upi_sales = GREATEST(0, upi_sales - $2),
+                             card_sales = GREATEST(0, card_sales - $3),
+                             expected_cash = GREATEST(0, expected_cash - $1)
+                         WHERE id = $4 AND status = 'OPEN'`,
+                        [Number(targetBill.cash_paid || 0), Number(targetBill.upi_paid || 0), Number(targetBill.card_paid || 0), targetBill.shift_id]
+                    );
+                }
+
+                // Delete bill items and bill
+                await client.query("DELETE FROM bill_items WHERE bill_id = $1", [targetBill.id]);
+                await client.query("DELETE FROM bills WHERE id = $1", [targetBill.id]);
+
+                // Audit log
+                await client.query(
+                    `INSERT INTO audit_logs (actor_role, action_type, entity_type, entity_ref, summary)
+                     VALUES ($1, 'VOID_BILL', 'BILL', $2, $3)`,
+                    [session.role, targetBill.bill_no, `Voided bill ${targetBill.bill_no} (Total: Rs.${targetBill.grand_total}) and restocked inventory`]
+                );
+
+                return { deleted: true, bill_no: targetBill.bill_no };
+            });
+
+            return res.status(200).json({ ok: true, ...out.result });
         }
 
         return res.status(405).json({ ok: false, error: "Method Not Allowed" });

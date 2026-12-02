@@ -77,7 +77,9 @@ module.exports = async function handler(req, res) {
                 await client.query(
                     `UPDATE store_settings
                      SET store_name=$1, address_line1=$2, address_line2=$3, phone=$4, gstin=$5,
-                         bill_prefix=$6, thermal_width=$7, tax_mode=$8, footer_note=$9, updated_at=CURRENT_TIMESTAMP
+                         bill_prefix=$6, thermal_width=$7, tax_mode=$8, footer_note=$9,
+                         show_gstin_on_receipt=$10, receipt_footer_text=$11, instagram_handle=$12,
+                         website_url=$13, qr_code_type=$14, upi_id=$15, updated_at=CURRENT_TIMESTAMP
                      WHERE id = 1`,
                     [
                         body.store_name || "Showroom POS & Inventory",
@@ -89,6 +91,12 @@ module.exports = async function handler(req, res) {
                         body.thermal_width || "80mm",
                         body.tax_mode || "exclusive",
                         body.footer_note || "",
+                        body.show_gstin_on_receipt !== false && body.show_gstin_on_receipt !== "false",
+                        body.receipt_footer_text || "",
+                        body.instagram_handle || "",
+                        body.website_url || "",
+                        body.qr_code_type || "none",
+                        body.upi_id || "",
                     ]
                 );
             });

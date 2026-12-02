@@ -381,17 +381,17 @@ pub fn create_dual_app_shortcuts() -> Result<Value, String> {
         $TaskBar = Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
         foreach ($dir in @($Desktop, $Programs, $TaskBar, '{exe_dir}')) {{
             if (-not $dir -or -not (Test-Path $dir)) {{ continue }}
-            $s1 = $WshShell.CreateShortcut((Join-Path $dir 'AGM Showroom Inventory & CRM.lnk'))
+            $s1 = $WshShell.CreateShortcut((Join-Path $dir 'Showroom Inventory & CRM.lnk'))
             $s1.TargetPath = '{inv_exe}'
             $s1.WorkingDirectory = '{exe_dir}'
-            $s1.Description = 'AGM Showroom Inventory, Size x Colour Matrix & 100k Customer CRM'
+            $s1.Description = 'Showroom Inventory & CRM'
             $s1.Save()
 
-            $s2 = $WshShell.CreateShortcut((Join-Path $dir 'AGM Billing Counter POS.lnk'))
+            $s2 = $WshShell.CreateShortcut((Join-Path $dir 'Billing Counter.lnk'))
             $s2.TargetPath = '{pos_exe}'
             $s2.Arguments = '{pos_args}'
             $s2.WorkingDirectory = '{exe_dir}'
-            $s2.Description = 'AGM Billing Counter POS Terminal (58mm/80mm Thermal Print)'
+            $s2.Description = 'Billing Counter'
             $s2.Save()
         }}
         "#,

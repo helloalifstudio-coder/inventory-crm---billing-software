@@ -11,6 +11,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const dns = require("dns");
 const { Pool } = require("pg");
 const { ensureSchema } = require("../apps/inventory-crm/lib/db");
 
@@ -46,23 +47,46 @@ function deriveDirectUrl(connStr) {
     return connStr.replace("-pooler.", ".");
 }
 
-function createPool(connStr) {
+async function createPool(connStr) {
     const isLocal = connStr.includes("127.0.0.1") || connStr.includes("localhost");
-    let cleanConnStr = connStr;
-    if (!isLocal) {
-        try {
-            const u = new URL(connStr);
-            u.searchParams.delete("sslmode");
-            u.searchParams.delete("uselibpqcompat");
-            cleanConnStr = u.toString();
-        } catch (_) {}
+    if (isLocal) {
+        return new Pool({
+            connectionString: connStr,
+            ssl: false,
+            max: 3,
+            connectionTimeoutMillis: 20000,
+        });
     }
-    return new Pool({
-        connectionString: cleanConnStr,
-        ssl: isLocal ? false : { rejectUnauthorized: false },
-        max: 3,
-        connectionTimeoutMillis: 20000,
-    });
+    try {
+        const u = new URL(connStr);
+        let host = u.hostname;
+        try {
+            await dns.promises.lookup(host);
+        } catch (_) {
+            // ISP DNS fallback (e.g. local ISPs failing to resolve neon.tech)
+            const resolver = new dns.promises.Resolver();
+            resolver.setServers(["8.8.8.8", "1.1.1.1"]);
+            const ips = await resolver.resolve4(host);
+            if (ips && ips.length > 0) host = ips[0];
+        }
+        return new Pool({
+            host,
+            port: Number(u.port || 5432),
+            user: decodeURIComponent(u.username),
+            password: decodeURIComponent(u.password),
+            database: u.pathname.replace(/^\//, ""),
+            ssl: { rejectUnauthorized: false, servername: u.hostname },
+            max: 3,
+            connectionTimeoutMillis: 20000,
+        });
+    } catch (_) {
+        return new Pool({
+            connectionString: connStr,
+            ssl: { rejectUnauthorized: false },
+            max: 3,
+            connectionTimeoutMillis: 20000,
+        });
+    }
 }
 
 function maskUrl(connStr) {
@@ -126,7 +150,7 @@ async function migrateTarget(label, connStr, migrationFiles) {
     }
     console.log(`  Endpoint: ${maskUrl(connStr)}`);
 
-    const pool = createPool(connStr);
+    const pool = await createPool(connStr);
     const t0 = Date.now();
     try {
         await pool.query("SELECT 1");

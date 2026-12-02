@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0A0A0A" />
 <link rel="manifest" href="/manifest.json" />
-<link rel="icon" type="image/png" href="/assets/app_icon.png" />
-<title>Inventory &amp; CRM</title>
+<link rel="icon" type="image/png" href="assets/app_icon.png" />
+<title>Showroom Inventory &amp; CRM</title>
 <style>
     @font-face {
         font-family: "Aref Ruqaa";
-        src: url("/assets/fonts/ArefRuqaa-Bold.ttf") format("truetype");
+        src: url("assets/fonts/ArefRuqaa-Bold.ttf") format("truetype");
         font-weight: 700;
         font-style: normal;
         font-display: swap;
@@ -18,7 +18,7 @@
 
     @font-face {
         font-family: "Amiri";
-        src: url("/assets/fonts/Amiri-Regular.ttf") format("truetype");
+        src: url("assets/fonts/Amiri-Regular.ttf") format("truetype");
         font-weight: 400;
         font-style: normal;
         font-display: swap;
@@ -888,16 +888,36 @@
     }
 
     @media print {
+        body { background: #FFF !important; margin: 0 !important; padding: 0 !important; }
         body * { visibility: hidden !important; }
         #printable-area, #printable-area *,
+        #thermal-paper, #thermal-paper *,
         #erp-receipt-paper-host, #erp-receipt-paper-host * { visibility: visible !important; }
+        #modal-pos-receipt.modal-bg,
+        #modal-erp-receipt.modal-bg {
+            display: block !important;
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            height: auto !important;
+            background: transparent !important;
+            backdrop-filter: none !important;
+            z-index: 999999 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .modal-box { border: none !important; box-shadow: none !important; background: #FFF !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+        .modal-header, .panel-header, .btn, button, .topbar, .sidebar { display: none !important; }
         #printable-area, #erp-receipt-paper-host {
-            position: fixed !important;
+            position: absolute !important;
             left: 0 !important;
             top: 0 !important;
             width: 100% !important;
             background: #FFF !important;
             box-shadow: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
         }
     }
 
@@ -1430,6 +1450,13 @@
     .dmart-lookup-dropdown.open {
         display: block;
     }
+    @keyframes agmSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    .agm-spinning {
+        animation: agmSpin 0.65s linear infinite;
+    }
     .dmart-ledger-panel {
         flex: 1;
         min-height: 0;
@@ -1883,6 +1910,12 @@
         background: #FFFFFF !important;
         color: #0A0A0A !important;
         border-bottom: 1px solid #E5E5E5 !important;
+        padding-right: 152px !important;
+        -webkit-app-region: drag;
+    }
+    body.interface-erp .topbar {
+        padding-right: 152px !important;
+        -webkit-app-region: drag;
     }
     body.interface-pos .topbar-title {
         color: #0A0A0A !important;
@@ -1894,6 +1927,18 @@
         color: #0A0A0A !important;
         border: 1px solid #D4D4D4 !important;
         border-radius: 6px !important;
+        height: 31px !important;
+        padding: 0 11px !important;
+        font-family: inherit !important;
+        font-size: 0.85rem !important;
+        font-weight: 700 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        -webkit-app-region: no-drag;
         transition: all 0.14s ease;
     }
     body.interface-pos .pos-cmd-btn:hover {
@@ -1995,6 +2040,89 @@
         color: #737373;
     }
 
+    /* NATIVE DESKTOP TOAST NOTIFICATIONS & COMMAND PALETTE */
+    #agm-toast-host {
+        position: fixed;
+        bottom: 20px;
+        right: 18px;
+        z-index: 98000;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+        max-width: 390px;
+    }
+    .agm-toast {
+        pointer-events: auto;
+        background: #0A0A0A;
+        color: #FFFFFF;
+        border: 1px solid #262626;
+        border-radius: 8px;
+        padding: 11px 14px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 1.4;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        animation: agmToastIn 0.18s ease-out;
+        white-space: pre-line;
+    }
+    .agm-toast.toast-error {
+        background: #FFFFFF;
+        color: #991B1B;
+        border: 2px solid #991B1B;
+    }
+    @keyframes agmToastIn {
+        from { opacity: 0; transform: translateY(10px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cmdk-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+    .cmdk-row:hover {
+        background: #F5F5F5;
+        border-color: #E5E5E5;
+    }
+    .kbd-pill {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        padding: 1px 5px;
+        border: 1px solid #D4D4D4;
+        border-radius: 4px;
+        background: #FAFAFA;
+        color: #525252;
+    }
+
+
+    /* v8.6 UNIVERSAL MULTI-SCREEN RESPONSIVE LAYER */
+    html, body { max-width: 100vw; overflow-x: hidden; }
+    .app-shell, .main-area, .content, .panel, .card, .pos-layout, .billing-grid { min-width: 0; }
+    .table-wrap, .table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .modal-box { max-width: min(94vw, 760px) !important; max-height: 92vh; overflow-y: auto; }
+    @media (max-width: 1360px) {
+        .sidebar { width: 200px !important; }
+        .form-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .kpi-grid, .stats-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; }
+    }
+    @media (max-width: 1040px) {
+        .sidebar { width: 64px !important; overflow: hidden; }
+        .sidebar .nav-item span, .sidebar .brand-text { display: none !important; }
+        .sidebar .nav-item { justify-content: center; padding: 10px 6px !important; }
+        .pos-layout, .billing-grid, .split-grid { grid-template-columns: 1fr !important; height: auto !important; }
+        .topbar { flex-wrap: wrap; height: auto !important; padding: 8px 12px !important; }
+    }
+    @media (max-width: 780px) {
+        .form-grid-3, .form-grid-2, .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
+        .kpi-grid, .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
 </style>
 </head>
 <body class="interface-erp">
@@ -2004,7 +2132,7 @@
         <div class="loader-emblem">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
         </div>
-        <div class="loader-title" id="loader-app-title">Inventory &amp; CRM</div>
+        <div class="loader-title" id="loader-app-title">Showroom Inventory &amp; CRM</div>
         <div class="loader-track"><div class="loader-bar"></div></div>
         <div id="app-sync-text" class="loader-sync-text">Connecting to database...</div>
     </div>
@@ -2012,7 +2140,7 @@
     <!-- SECURE PIN LOCK SCREEN (OWNER / STAFF) -->
     <div id="pin-login-overlay">
         <div class="pin-card">
-            <img src="/assets/app_icon.png" alt="App Icon" />
+            <img src="assets/app_icon.png" alt="App Icon" />
             <h2 style="font-size:1.2rem;margin-bottom:4px;color:#0A0A0A;">Showroom Access PIN</h2>
             <p style="font-size:0.86rem;color:#64748B;margin-bottom:16px;">Enter Owner PIN or Staff Counter PIN to unlock.</p>
             <input type="password" id="login-pin-input" class="input mono" style="width:100%;height:40px;font-size:1.1rem;text-align:center;letter-spacing:4px;margin-bottom:10px;" placeholder="••••••" onkeydown="if(event.key==='Enter') submitPinLogin()" />
@@ -2030,7 +2158,7 @@
                     <div class="sidebar-brand-emblem">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                     </div>
-                    <span class="nav-label" style="font-size:0.86rem;font-weight:800;color:#F8FAFC;letter-spacing:0.01em;">Inventory &amp; CRM</span>
+                    <span class="nav-label" style="font-size:0.86rem;font-weight:800;color:#F8FAFC;letter-spacing:0.01em;">Showroom Inventory &amp; CRM</span>
                 </div>
                 <button type="button" class="btn-collapse-sidebar" id="btn-sidebar-toggle" title="Toggle Sidebar In/Out" onclick="toggleSidebarCollapse()">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -2085,13 +2213,44 @@
 
             <!-- CLEAN SINGLE HEADER BAR (NO EXPORT/ADD SKU BUTTONS BESIDE OVERVIEW HEADING) -->
             <header class="topbar">
-                <div style="display:flex;align-items:center;-webkit-app-region:no-drag;">
-                    <button type="button" class="erp-hamburger-btn" id="btn-erp-menu" title="Open Navigation Menu" onclick="toggleFloatingSidebar(event)">
+                <div style="display:flex;align-items:center;gap:9px;-webkit-app-region:no-drag;">
+                    <button type="button" class="erp-hamburger-btn" id="btn-erp-menu" title="Open Navigation Menu" onclick="toggleFloatingSidebar(event)" style="margin-right:2px;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     </button>
+                    <img src="assets/erp_icon.png" alt="Showroom Inventory &amp; CRM" style="width:22px;height:22px;border-radius:5px;display:block;" />
                     <div class="topbar-title" id="topbar-title">Overview</div>
                 </div>
-                <div class="topbar-actions" id="topbar-context-actions"></div>
+                <div style="display:flex;align-items:center;gap:7px;-webkit-app-region:no-drag;">
+                    <div class="topbar-actions" id="topbar-context-actions"></div>
+                    <button type="button" class="btn btn-xs" onclick="openCommandPalette()" style="height:29px;padding:0 10px;font-weight:700;" title="Quick Jump Anywhere (Ctrl+K)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <span>Quick Find</span>
+                        <span class="kbd-pill">Ctrl+K</span>
+                    </button>
+                    <button type="button" class="btn btn-xs" onclick="refreshGlobalApp(this)" title="Refresh All Data (F5)" aria-label="Refresh All Data" style="width:29px;height:29px;padding:0;display:inline-flex;align-items:center;justify-content:center;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-xs" onclick="openSystemSetupWizard()" style="height:29px;padding:0 10px;font-weight:700;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <span>Setup Wizard</span>
+                    </button>
+                    <button type="button" class="btn btn-xs" onclick="openHardwareDiagnosticsModal()" style="height:29px;padding:0 10px;font-weight:700;" title="Diagnose Monitors, Printers, Mouse, Keyboard, Barcode Scanners &amp; USB Pendrives">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        <span>Devices</span>
+                    </button>
+                    <button type="button" class="btn btn-xs" onclick="openSyncTroubleshooter()" style="height:29px;padding:0 10px;font-weight:700;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span>Troubleshoot</span>
+                    </button>
+                    <button type="button" class="btn btn-xs" onclick="openRetailOpsModal('rtab-returns')" style="height:29px;padding:0 10px;font-weight:700;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                        <span>Returns / GRN / Shifts</span>
+                    </button>
+                    <button type="button" class="btn btn-xs btn-dark" onclick="switchView('view-settings')" style="height:29px;padding:0 11px;font-weight:700;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span>Settings</span>
+                    </button>
+                </div>
             </header>
 
             <main class="content-area">
@@ -2259,6 +2418,9 @@
                                 <button type="button" class="btn" onclick="openRetailOpsModal('rtab-returns')">Retail Ops (Returns / GRN / Z-Report)</button>
                                 <button type="button" class="btn" onclick="exportReport('garments')">Export CSV</button>
                                 <button type="button" class="btn" onclick="switchView('view-matrix')">Variant Matrix</button>
+                                <button type="button" class="btn" onclick="refreshGlobalApp(this)" title="Refresh Inventory" aria-label="Refresh Inventory" style="width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                </button>
                                 <button type="button" class="btn btn-primary" onclick="openGarmentModal()">+ Add Garment</button>
                             </div>
                         </div>
@@ -2386,6 +2548,9 @@
                                     <option value="name">Sort: Name (A-Z)</option>
                                 </select>
                                 <button type="button" class="btn" onclick="exportReport('customers')">Export CSV</button>
+                                <button type="button" class="btn" onclick="refreshCustomersView(this)" title="Refresh Customers &amp; Purchase History" aria-label="Refresh Customers" style="width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <svg id="cust-refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                </button>
                                 <button type="button" class="btn btn-primary" onclick="openCustomerModal()">+ New Customer</button>
                             </div>
 
@@ -2419,7 +2584,10 @@
                         <div class="panel">
                             <div class="panel-header">
                                 <span id="cust-detail-header">Customer Profile &amp; Purchase History</span>
-                                <button type="button" class="btn btn-xs" id="btn-edit-selected-cust" style="display:none;" onclick="editSelectedCustomer()">Edit Profile</button>
+                                <div style="display:inline-flex;gap:6px;">
+                                    <button type="button" class="btn btn-xs" id="btn-edit-selected-cust" style="display:none;" onclick="editSelectedCustomer()">Edit Profile</button>
+                                    <button type="button" class="btn btn-xs btn-danger" id="btn-del-selected-cust" style="display:none;" onclick="if(STATE.selectedCustomer) deleteCustomerProfile(STATE.selectedCustomer.id)">Delete Customer</button>
+                                </div>
                             </div>
                             <div id="cust-detail-body" style="padding:14px;overflow-y:auto;flex:1;">
                                 <div style="text-align:center;color:var(--text-muted);padding:40px 16px;">
@@ -2600,6 +2768,27 @@
                             </div>
                         </div>
 
+                        <div class="panel" style="margin-bottom:12px;">
+                            <div class="panel-header">
+                                <span>Direct Neon / Online PostgreSQL Cloud Sync (Offline PC &rarr; Online Owner Dashboard)</span>
+                                <label class="toggle-row" style="font-size:0.84rem;">
+                                    <input type="checkbox" id="auto-cloud-enabled" />
+                                    <span>Auto-Sync Every 60s</span>
+                                </label>
+                            </div>
+                            <div style="padding:14px;display:grid;grid-template-columns:1.6fr 1fr;gap:10px;align-items:end;">
+                                <div class="field">
+                                    <label>Neon / Online PostgreSQL Connection String (`postgresql://...`)</label>
+                                    <input type="password" id="auto-cloud-url" class="input mono" placeholder="postgresql://neondb_owner:...@ep-xxx.neon.tech/neondb?sslmode=require" />
+                                </div>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                                    <button type="button" class="btn" onclick="testNeonDbConnection()">Test Neon Connection</button>
+                                    <button type="button" class="btn btn-primary" onclick="saveAutomationForm()">Save Neon URL</button>
+                                </div>
+                                <div id="neon-test-status" style="grid-column:span 2;font-size:0.82rem;color:var(--text-secondary);">Enter your Neon PostgreSQL connection string so Local PostgreSQL 18 syncs all 13 showroom tables cleanly to your Online Owner Dashboard.</div>
+                            </div>
+                        </div>
+
                         <div class="panel">
                             <div class="panel-header">
                                 <span>Dual-Database Operations (Mirror &amp; Excess Overflow Archive)</span>
@@ -2625,7 +2814,7 @@
 
                     <footer class="agm-settings-footer">
                         <a href="https://alif-growth-media.vercel.app/" target="_blank" rel="noopener noreferrer" class="agm-brand-link" title="Visit Alif Growth Media">
-                            <img src="/assets/alif-growth-media-logo.png" alt="Alif Growth Media" />
+                            <img src="assets/alif-growth-media-logo.png" alt="Alif Growth Media" />
                             <span><span class="agm-powered-muted">Powered by</span> <strong class="agm-brand-name">Alif Growth Media</strong></span>
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><polyline points="7 7 17 7 17 17"/></svg>
                         </a>
@@ -2694,25 +2883,47 @@
                         <input type="text" id="g-fabric" class="input" placeholder="e.g. Raw Silk" />
                     </div>
                     <div class="field">
-                        <label>Cost Price (₹)</label>
+                        <label id="lbl-g-cost">Cost Price (₹)</label>
                         <input type="number" id="g-cost" class="input mono" value="0" />
                     </div>
                     <div class="field">
-                        <label>Selling Price (₹) *</label>
+                        <label id="lbl-g-price">Selling Price (₹) *</label>
                         <input type="number" id="g-price" class="input mono" value="0" />
                     </div>
                     <div class="field">
-                        <label>Stock Qty *</label>
-                        <input type="number" id="g-stock" class="input mono" value="5" />
+                        <label>Item Type &amp; UOM</label>
+                        <select id="g-item-type" class="select" onchange="onItemTypeChange()">
+                            <option value="garment">Standard Garment (Pieces)</option>
+                            <option value="fabric">Fabric Roll / Thaan (Meters)</option>
+                        </select>
+                        <input type="hidden" id="g-uom" value="Pcs" />
+                    </div>
+                    <div id="g-fabric-bundle-box" style="display:none;grid-column:1 / -1;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:6px;padding:10px;margin-bottom:6px;">
+                        <div style="font-weight:700;font-size:0.82rem;color:#0F172A;margin-bottom:6px;">Fabric Bundle &amp; Thaan Specifications</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;">
+                            <div class="field" style="margin:0;">
+                                <label style="font-size:0.75rem;">Bundle / Roll Count</label>
+                                <input type="number" id="g-bundle-count" class="input mono" value="1" min="0" step="1" oninput="calcTotalMetersFromBundles()" placeholder="e.g. 3" />
+                            </div>
+                            <div class="field" style="margin:0;">
+                                <label style="font-size:0.75rem;">Meters per Bundle (m)</label>
+                                <input type="number" id="g-meters-per-bundle" class="input mono" value="20" min="0" step="0.5" oninput="calcTotalMetersFromBundles()" placeholder="e.g. 20" />
+                            </div>
+                            <div class="field" style="margin:0;">
+                                <label style="font-size:0.75rem;">Total Fabric Length (Meters)</label>
+                                <input type="number" id="g-total-meters" class="input mono" value="20" min="0" step="0.01" oninput="syncStockFromMeters()" placeholder="e.g. 60" style="font-weight:700;color:#0284C7;" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field" id="field-g-stock">
+                        <label id="lbl-g-stock">Stock Qty (Pcs) *</label>
+                        <input type="number" id="g-stock" class="input mono" value="5" step="0.01" min="0" />
                     </div>
                     <div class="field">
                         <label>Min Stock Alert</label>
-                        <input type="number" id="g-alert" class="input mono" value="2" />
+                        <input type="number" id="g-alert" class="input mono" value="2" step="0.01" min="0" />
                     </div>
-                    <div class="field">
-                        <label>HSN Code</label>
-                        <input type="text" id="g-hsn" class="input mono" value="6203" />
-                    </div>
+                    <input type="hidden" id="g-hsn" value="6203" />
                 </div>
                 <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;">
                     <button type="button" class="btn" onclick="closeModal('modal-garment')">Cancel</button>
@@ -2900,6 +3111,50 @@
                             <button type="button" class="btn btn-primary" style="height:38px;padding:0 22px;font-weight:800;" onclick="finishSystemSetupWizard()">Finish &amp; Launch Workspace &#10003;</button>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONNECTED HARDWARE & DEVICE DIAGNOSTICS CENTER -->
+    <div id="modal-hardware-diagnostics" class="modal-bg">
+        <div class="modal-box" style="width:820px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div class="panel-header" style="background:#0A0A0A;color:#FFFFFF;">
+                <span style="font-weight:800;">Connected Hardware &amp; Windows Device Diagnostics Center</span>
+                <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-xs" style="background:#FFFFFF;color:#0A0A0A;border:none;" onclick="refreshHardwareDiagnostics()">Rescan All Devices</button>
+                    <button type="button" class="btn btn-xs" style="background:#FFFFFF;color:#0A0A0A;border:none;" onclick="closeModal('modal-hardware-diagnostics')">Close</button>
+                </div>
+            </div>
+            <div style="padding:16px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px;">
+                <div id="hw-diag-summary" style="padding:10px 12px;border:1px solid #0A0A0A;border-radius:6px;background:#FAFAFA;font-size:0.86rem;">
+                    Scanning connected Monitors, Printers, Mouse, Keyboard, Barcode Scanners, USB Pendrives &amp; Runtimes...
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="panel">
+                        <div class="panel-header"><span>Monitors &amp; Display Adapters</span></div>
+                        <div id="hw-list-monitors" style="padding:10px;font-size:0.83rem;display:flex;flex-direction:column;gap:6px;"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span>Thermal &amp; Office Printers</span>
+                            <button type="button" class="btn btn-xs" onclick="printTestReceipt('58mm')">Test 58mm</button>
+                        </div>
+                        <div id="hw-list-printers" style="padding:10px;font-size:0.83rem;display:flex;flex-direction:column;gap:6px;"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header"><span>USB Pendrives &amp; Storage (1-Click USB Backup)</span></div>
+                        <div id="hw-list-usb" style="padding:10px;font-size:0.83rem;display:flex;flex-direction:column;gap:6px;"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header"><span>Mouse, Keyboard &amp; USB Barcode Scanners</span></div>
+                        <div id="hw-list-inputs" style="padding:10px;font-size:0.83rem;display:flex;flex-direction:column;gap:6px;"></div>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #D4D4D4;border-radius:6px;background:#FAFAFA;">
+                    <strong style="font-size:0.82rem;white-space:nowrap;">Live Barcode Scanner Test:</strong>
+                    <input type="text" id="hw-scanner-test" class="input mono" style="flex:1;height:28px;" placeholder="Click here and scan any garment barcode to verify USB HID scanner..." />
+                    <button type="button" class="btn btn-xs" onclick="runSyncFixAction('open_printers')">Windows Printers</button>
                 </div>
             </div>
         </div>
@@ -3186,6 +3441,20 @@
             <div class="thermal-container" style="max-height:78vh;overflow-y:auto;padding:16px;">
                 <div id="erp-receipt-paper-host"></div>
             </div>
+        </div>
+    </div>
+
+    <!-- NATIVE MONOCHROME TOAST STACK & CTRL+K QUICK COMMAND PALETTE -->
+    <div id="agm-toast-host" aria-live="polite"></div>
+
+    <div id="modal-command-palette" class="modal-bg">
+        <div class="modal-box" style="width:580px;max-width:95vw;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div style="padding:10px 14px;border-bottom:1px solid #E5E5E5;display:flex;align-items:center;gap:10px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="cmdk-input" class="input" style="flex:1;border:none!important;box-shadow:none!important;font-size:0.96rem;font-weight:600;" placeholder="Type command, SKU, customer name or bill no..." oninput="renderCommandPalette()" onkeydown="onCmdkKey(event)" />
+                <button type="button" class="btn btn-xs" onclick="closeModal('modal-command-palette')">ESC</button>
+            </div>
+            <div id="cmdk-results" style="max-height:360px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px;"></div>
         </div>
     </div>
 

@@ -77,7 +77,7 @@ for (const [label, html, expectedInterface] of [
     assert(html.includes("Powered by"), `Missing 'Powered by' text in ${label}`);
     assert(html.includes("Alif Growth Media"), `Missing 'Alif Growth Media' brand name in ${label}`);
     assert(html.includes("https://alif-growth-media.vercel.app/"), `Missing AGM website hyperlink in ${label}`);
-    assert(html.includes("/assets/alif-growth-media-logo.png"), `Missing AGM logo reference in ${label}`);
+    assert(html.includes("assets/alif-growth-media-logo.png"), `Missing AGM logo reference in ${label}`);
     assert((html.match(/<footer class="agm-settings-footer">/g) || []).length === 1, `Expected exactly 1 footer in ${label}`);
     assert(html.includes('<link rel="manifest" href="/manifest.json" />'), `Expected root /manifest.json link in ${label}`);
 }
@@ -97,6 +97,7 @@ for (const mig of [
     "V003__automations_and_sync.sql",
     "V004__retail_modules_and_gst_2025.sql",
     "V005__sync_outbox_and_uuids.sql",
+    "V006__garments_meters_and_receipt_customization.sql",
 ]) {
     assert(fs.existsSync(path.join(ROOT, "database", "migrations", mig)), `Missing migration ${mig}`);
 }

@@ -10,6 +10,21 @@ module.exports = async function handler(req, res) {
         if (req.method === "GET") {
             const action = req.query.action || "list";
 
+            if (action === "searchQuick") {
+                const q = String(req.query.query || "").trim();
+                if (!q) return res.status(200).json({ ok: true, rows: [] });
+                const r = await queryRead(
+                    `SELECT id, customer_code, phone, full_name, city, total_visits, total_spent,
+                            (SELECT COALESCE(SUM(balance_remaining), 0) FROM credit_notes WHERE (customer_id = customers.id OR customer_phone = customers.phone) AND status = 'ACTIVE') AS store_credit_balance
+                     FROM customers
+                     WHERE phone LIKE $1 OR full_name ILIKE $2
+                     ORDER BY total_visits DESC, id DESC
+                     LIMIT 8`,
+                    [`${q}%`, `%${q}%`]
+                );
+                return res.status(200).json({ ok: true, rows: r.rows });
+            }
+
             if (action === "findByPhone") {
                 const phone = String(req.query.phone || "").trim();
                 if (!phone) return res.status(200).json({ ok: true, customer: null });
@@ -133,6 +148,36 @@ module.exports = async function handler(req, res) {
             });
 
             return res.status(200).json({ ok: true, customer: out.result, writtenTo: out.writtenTo });
+        }
+
+        if (req.method === "DELETE") {
+            const custId = req.query.id ? Number(req.query.id) : null;
+            const phone = req.query.phone ? String(req.query.phone).trim() : null;
+            if (!custId && !phone) {
+                return res.status(400).json({ ok: false, error: "Customer ID or Phone required" });
+            }
+
+            const cRes = custId
+                ? await queryRead("SELECT * FROM customers WHERE id = $1 LIMIT 1", [custId])
+                : await queryRead("SELECT * FROM customers WHERE phone = $1 LIMIT 1", [phone]);
+            const targetCust = cRes.rows[0];
+            if (!targetCust) return res.status(404).json({ ok: false, error: "Customer not found" });
+
+            const out = await runDualWrite(async (client) => {
+                await client.query("UPDATE bills SET customer_id = NULL WHERE customer_id = $1 OR customer_phone = $2", [targetCust.id, targetCust.phone]);
+                await client.query("DELETE FROM credit_notes WHERE customer_id = $1 OR customer_phone = $2", [targetCust.id, targetCust.phone]);
+                await client.query("DELETE FROM customers WHERE id = $1", [targetCust.id]);
+
+                await client.query(
+                    `INSERT INTO audit_logs (actor_role, action_type, entity_type, entity_ref, summary)
+                     VALUES ($1, 'DELETE_CUSTOMER', 'CUSTOMER', $2, $3)`,
+                    [session.role, targetCust.phone, `Deleted customer ${targetCust.full_name} (${targetCust.phone})`]
+                );
+
+                return { deleted: true, customer_id: targetCust.id, phone: targetCust.phone };
+            });
+
+            return res.status(200).json({ ok: true, ...out.result });
         }
 
         return res.status(405).json({ ok: false, error: "Method Not Allowed" });

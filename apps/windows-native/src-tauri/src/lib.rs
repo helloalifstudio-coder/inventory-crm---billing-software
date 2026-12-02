@@ -71,9 +71,9 @@ pub fn run_with_mode(default_mode: &str) {
                 || args.iter().any(|a| a == "--billing" || a == "--pos");
 
             let (page_url, win_title) = if is_pos {
-                ("pos.html", "AGM Billing Counter — Dedicated POS Terminal")
+                ("pos.html", "Billing Counter")
             } else {
-                ("index.html", "AGM Showroom Inventory & CRM — Back-Office Suite")
+                ("index.html", "Showroom Inventory & CRM")
             };
 
             let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::App(page_url.into()))
