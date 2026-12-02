@@ -107,14 +107,6 @@ html, body {
         height: auto !important;
     }
 
-    /* Keep compact 2-column form pairs tidy on tablets (781-960px) */
-    @media (min-width: 521px) {
-        #view-finance .card [style*="grid-template-columns:1fr 1fr"],
-        .modal-box [style*="grid-template-columns:1fr 1fr"] {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        }
-    }
-
     /* Every table container gets smooth horizontal touch-scrolling */
     .card, .panel, .table-wrap, .table-scroll {
         max-width: 100% !important;
@@ -138,6 +130,18 @@ html, body {
     #chart-sales-forecast, #chart-profit-vs-expenses {
         min-height: 220px !important;
         max-height: 280px !important;
+    }
+    .cmd-palette-box, .command-palette-box {
+        width: 94vw !important;
+        max-width: 94vw !important;
+    }
+}
+
+/* Keep compact 2-column form pairs tidy on tablets (521px - 960px) */
+@media (min-width: 521px) and (max-width: 960px) {
+    #view-finance .card [style*="grid-template-columns:1fr 1fr"],
+    .modal-box [style*="grid-template-columns:1fr 1fr"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
 }
 

@@ -29,7 +29,13 @@
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/assets/(.*)", "destination": "/public/assets/$1" },
     { "source": "/vendor/(.*)", "destination": "/public/vendor/$1" },
-    { "source": "/([^/]+\\.(?:js|css|ico|png|svg|json|woff2|ttf|webp))", "destination": "/public/$1" },
+    { "source": "/manifest.json", "destination": "/public/manifest.json" },
+    { "source": "/favicon.ico", "destination": "/public/favicon.ico" },
+    { "source": "/sw.js", "destination": "/public/sw.js" },
+    { "source": "/app.js", "destination": "/public/app.js" },
+    { "source": "/web_api_bridge.js", "destination": "/public/web_api_bridge.js" },
+    { "source": "/finance_vault_ui.js", "destination": "/public/finance_vault_ui.js" },
+    { "source": "/mobile.css", "destination": "/public/mobile.css" },
     { "source": "/erp", "destination": "/public/index.html" },
     { "source": "/(.*)", "destination": "/public/index.html" }
   ]

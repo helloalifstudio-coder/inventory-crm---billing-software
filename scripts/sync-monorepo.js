@@ -73,10 +73,12 @@ for (const f of jsFiles) {
 for (const appName of ["inventory-crm", "billing-counter"]) {
     const appDir = path.join(ROOT, "apps", appName);
     const vJson = JSON.parse(fs.readFileSync(path.join(appDir, "vercel.json"), "utf8"));
-    const hasWildcardStatic = (vJson.rewrites || []).some((r) => String(r.source || "").includes("(?:js|css|ico"));
-    if (!hasWildcardStatic) {
-        console.error(`[VERCEL.JSON FAIL] ${appName}/vercel.json missing static js/css/ico rewrite!`);
-        process.exit(1);
+    const sources = new Set((vJson.rewrites || []).map((r) => String(r.source || "")));
+    for (const reqSrc of ["/mobile.css", "/web_api_bridge.js", "/finance_vault_ui.js", "/favicon.ico"]) {
+        if (!sources.has(reqSrc)) {
+            console.error(`[VERCEL.JSON FAIL] ${appName}/vercel.json missing explicit rewrite for ${reqSrc}!`);
+            process.exit(1);
+        }
     }
     const mobileCss = fs.readFileSync(path.join(appDir, "public", "mobile.css"), "utf8");
     const opens = (mobileCss.match(/\{/g) || []).length;
