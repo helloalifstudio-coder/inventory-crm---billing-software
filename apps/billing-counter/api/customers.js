@@ -153,6 +153,8 @@ module.exports = async function handler(req, res) {
         if (req.method === "DELETE") {
             const custId = req.query.id ? Number(req.query.id) : null;
             const phone = req.query.phone ? String(req.query.phone).trim() : null;
+            const deleteBills = String(req.query.deleteBills || req.query.mode || "").toLowerCase() === "1" ||
+                String(req.query.mode || "").toLowerCase() === "delete_all";
             if (!custId && !phone) {
                 return res.status(400).json({ ok: false, error: "Customer ID or Phone required" });
             }
@@ -164,17 +166,34 @@ module.exports = async function handler(req, res) {
             if (!targetCust) return res.status(404).json({ ok: false, error: "Customer not found" });
 
             const out = await runDualWrite(async (client) => {
-                await client.query("UPDATE bills SET customer_id = NULL WHERE customer_id = $1 OR customer_phone = $2", [targetCust.id, targetCust.phone]);
+                if (deleteBills) {
+                    const bRows = await client.query("SELECT id, bill_no FROM bills WHERE customer_id = $1 OR customer_phone = $2", [targetCust.id, targetCust.phone]);
+                    for (const b of bRows.rows) {
+                        const itRows = await client.query("SELECT sku, qty FROM bill_items WHERE bill_id = $1", [b.id]);
+                        for (const it of itRows.rows) {
+                            if (it.sku) {
+                                await client.query(
+                                    "UPDATE garments SET stock_qty = stock_qty + $1, total_sold = GREATEST(0, total_sold - $1), updated_at = CURRENT_TIMESTAMP WHERE sku = $2",
+                                    [Number(it.qty || 1), it.sku]
+                                );
+                            }
+                        }
+                        await client.query("DELETE FROM bill_items WHERE bill_id = $1", [b.id]);
+                        await client.query("DELETE FROM bills WHERE id = $1", [b.id]);
+                    }
+                } else {
+                    await client.query("UPDATE bills SET customer_id = NULL WHERE customer_id = $1 OR customer_phone = $2", [targetCust.id, targetCust.phone]);
+                }
                 await client.query("DELETE FROM credit_notes WHERE customer_id = $1 OR customer_phone = $2", [targetCust.id, targetCust.phone]);
                 await client.query("DELETE FROM customers WHERE id = $1", [targetCust.id]);
 
                 await client.query(
                     `INSERT INTO audit_logs (actor_role, action_type, entity_type, entity_ref, summary)
                      VALUES ($1, 'DELETE_CUSTOMER', 'CUSTOMER', $2, $3)`,
-                    [session.role, targetCust.phone, `Deleted customer ${targetCust.full_name} (${targetCust.phone})`]
+                    [session.role, targetCust.phone, `Deleted customer ${targetCust.full_name} (${targetCust.phone})${deleteBills ? " + all receipts restocked" : ""}`]
                 );
 
-                return { deleted: true, customer_id: targetCust.id, phone: targetCust.phone };
+                return { deleted: true, customer_id: targetCust.id, phone: targetCust.phone, deleted_bills: deleteBills };
             });
 
             return res.status(200).json({ ok: true, ...out.result });

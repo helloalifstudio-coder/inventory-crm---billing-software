@@ -79,7 +79,9 @@ module.exports = async function handler(req, res) {
                      SET store_name=$1, address_line1=$2, address_line2=$3, phone=$4, gstin=$5,
                          bill_prefix=$6, thermal_width=$7, tax_mode=$8, footer_note=$9,
                          show_gstin_on_receipt=$10, receipt_footer_text=$11, instagram_handle=$12,
-                         website_url=$13, qr_code_type=$14, upi_id=$15, updated_at=CURRENT_TIMESTAMP
+                         website_url=$13, qr_code_type=$14, upi_id=$15,
+                         whatsapp_channel_url=COALESCE($16, whatsapp_channel_url),
+                         updated_at=CURRENT_TIMESTAMP
                      WHERE id = 1`,
                     [
                         body.store_name || "Showroom POS & Inventory",
@@ -97,6 +99,7 @@ module.exports = async function handler(req, res) {
                         body.website_url || "",
                         body.qr_code_type || "none",
                         body.upi_id || "",
+                        body.whatsapp_channel_url !== undefined ? String(body.whatsapp_channel_url || "").trim() : null,
                     ]
                 );
             });

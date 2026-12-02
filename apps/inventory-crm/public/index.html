@@ -2123,6 +2123,155 @@
         .form-grid-3, .form-grid-2, .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
         .kpi-grid, .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     }
+
+/* === AGM v8.7 CFO Finance, BI Charts & Vault CSS === */
+nd Attribution Footer (Settings Panel) */
+    #view-settings.active {
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: 100%;
+    }
+    .agm-settings-footer {
+        margin-top: auto;
+        padding: 18px 0 4px;
+        border-top: 1px solid #E5E5E5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+    .agm-brand-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 12px;
+        border-radius: 7px;
+        border: 1px solid #E5E5E5;
+        background: #FFFFFF;
+        color: #0A0A0A;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 500;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+    .agm-brand-link:hover {
+        border-color: #0A0A0A;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        transform: translateY(-1px);
+    }
+    .agm-brand-link img {
+        height: 20px;
+        width: auto;
+        display: block;
+        object-fit: contain;
+    }
+    .agm-brand-link .agm-powered-muted {
+        color: #737373;
+        font-weight: 500;
+    }
+    .agm-brand-link .agm-brand-name {
+        color: #0A0A0A;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+    }
+    .agm-settings-meta {
+        font-size: 0.76rem;
+        color: #737373;
+    }
+
+    /* NATIVE DESKTOP TOAST NOTIFICATIONS & COMMAND PALETTE */
+    #agm-toast-host {
+        position: fixed;
+        bottom: 20px;
+        right: 18px;
+        z-index: 98000;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+        max-width: 390px;
+    }
+    .agm-toast {
+        pointer-events: auto;
+        background: #0A0A0A;
+        color: #FFFFFF;
+        border: 1px solid #262626;
+        border-radius: 8px;
+        padding: 11px 14px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 1.4;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        animation: agmToastIn 0.18s ease-out;
+        white-space: pre-line;
+    }
+    .agm-toast.toast-error {
+        background: #FFFFFF;
+        color: #991B1B;
+        border: 2px solid #991B1B;
+    }
+    @keyframes agmToastIn {
+        from { opacity: 0; transform: translateY(10px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cmdk-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+    .cmdk-row:hover {
+        background: #F5F5F5;
+        border-color: #E5E5E5;
+    }
+    .kbd-pill {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        padding: 1px 5px;
+        border: 1px solid #D4D4D4;
+        border-radius: 4px;
+        background: #FAFAFA;
+        color: #525252;
+    }
+
+    /* ======================================================================
+       v8.3 UNIVERSAL MULTI-SCREEN RESPONSIVE LAYER (4K -> 1080p -> 1366x768 -> Split-Screen)
+    ====================================================================== */
+    html, body { max-width: 100vw; overflow-x: hidden; }
+    .app-shell, .main-area, .content, .panel, .card, .kpi-card { min-width: 0; }
+    .table-wrap, .table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .modal-box { max-width: min(94vw, 760px) !important; max-height: 92vh; overflow-y: auto; }
+    .kpi-value, .stat-value { font-size: clamp(1.08rem, 1.8vw, 1.55rem); }
+
+    @media (max-width: 1360px) {
+        .sidebar { width: 205px !important; }
+        .kpi-grid, .kpi-strip, .stats-grid { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important; }
+        .form-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .dashboard-split, .analytics-grid, .split-grid { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 1040px) {
+        .sidebar { width: 64px !important; overflow: hidden; }
+        .sidebar .nav-item span, .sidebar .brand-text, .sidebar .sidebar-section-label, .sidebar .sidebar-footer span { display: none !important; }
+        .sidebar .nav-item { justify-content: center; padding: 10px 6px !important; }
+        .topbar { flex-wrap: wrap; height: auto !important; padding: 8px 12px !important; gap: 6px; }
+        .content, .view-section { padding: 12px !important; }
+        .panel-header { flex-wrap: wrap; gap: 6px; }
+    }
+    @media (max-width: 780px) {
+        .form-grid-3, .form-grid-2, .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
+        .kpi-grid, .kpi-strip, .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .btn { white-space: nowrap; }
+    }
+
+
 </style>
 </head>
 <body class="interface-erp">
@@ -2196,6 +2345,21 @@
                     <span class="shortcut-tag">F3</span>
                 </button>
 
+                                <button type="button" class="nav-btn" data-view="view-finance" title="Expenses, Staff Calendar &amp; Wholesale Payables" onclick="switchView('view-finance')">
+                    <span class="nav-btn-left">
+                        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        <span class="nav-label">Expenses &amp; Staff</span>
+                    </span>
+                    <span class="shortcut-tag" id="nav-pending-exp-badge" style="display:none;background:#DC2626;color:#FFF;">0</span>
+                </button>
+
+                <button type="button" class="nav-btn" data-view="view-vault" title="Business Document Vault (PDFs, Images &amp; Files)" onclick="switchView('view-vault')">
+                    <span class="nav-btn-left">
+                        <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        <span class="nav-label">Document Vault</span>
+                    </span>
+                </button>
+
                 <button type="button" class="nav-btn" data-view="view-settings" title="Settings" onclick="switchView('view-settings')">
                     <span class="nav-btn-left">
                         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -2259,65 +2423,154 @@
                 <!-- 1. DASHBOARD                                              -->
                 <!-- ========================================================= -->
                 <section id="view-dashboard" class="view-pane active">
-                                        <div class="kpi-grid">
-                        <div class="kpi-card" style="--kpi-accent:#10B981;">
+                    <div class="kpi-grid">
+                        <div class="kpi-card" style="--kpi-accent:#0A0A0A;">
                             <div>
-                                <div class="kpi-label">Today's Billing Revenue</div>
+                                <div class="kpi-label">Today's Sales Revenue</div>
                                 <div class="kpi-val" id="kpi-today-rev">₹0.00</div>
                                 <div class="kpi-sub" id="kpi-today-bills">0 Bills Today</div>
                             </div>
-                            <div class="kpi-icon-tile" style="background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            <div class="kpi-icon-tile" style="background:#F1F5F9;color:#0F172A;border:1px solid #CBD5E1;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                             </div>
                         </div>
-                        <div class="kpi-card" style="--kpi-accent:#2563EB;">
+                        <div class="kpi-card" style="--kpi-accent:#2563EB;cursor:pointer;" onclick="switchView('view-finance')" title="Pure Garment Profit Share (Selling Price minus Cost Price)">
                             <div>
-                                <div class="kpi-label">Total Sales &amp; GST Collected</div>
-                                <div class="kpi-val" id="kpi-total-rev">₹0.00</div>
-                                <div class="kpi-sub" id="kpi-total-gst">GST: ₹0.00 (CGST + SGST)</div>
+                                <div class="kpi-label">Gross Profit Share</div>
+                                <div class="kpi-val" id="kpi-gross-profit" style="color:#2563EB;">₹0.00</div>
+                                <div class="kpi-sub" id="kpi-gross-breakdown">Price − Cost • Margin: 0%</div>
                             </div>
                             <div class="kpi-icon-tile" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            </div>
+                        </div>
+                        <div class="kpi-card" style="--kpi-accent:#16A34A;cursor:pointer;" onclick="switchView('view-finance')" title="Net Profit after subtracting ALL Shop Maintenance &amp; Staff Expenses">
+                            <div>
+                                <div class="kpi-label">Net Profit (After Exp)</div>
+                                <div class="kpi-val" id="kpi-live-profit" style="color:#16A34A;">₹0.00</div>
+                                <div class="kpi-sub" id="kpi-profit-breakdown">Profit − All Exp: -₹0</div>
+                                <span id="kpi-total-rev" style="display:none;"></span>
+                                <span id="kpi-total-gst" style="display:none;"></span>
+                            </div>
+                            <div class="kpi-icon-tile" style="background:#ECFDF5;color:#16A34A;border:1px solid #BBF7D0;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                             </div>
                         </div>
                         <div class="kpi-card" style="--kpi-accent:#F59E0B;">
                             <div>
-                                <div class="kpi-label">Garment Stock Valuation</div>
+                                <div class="kpi-label">Stock Valuation</div>
                                 <div class="kpi-val" id="kpi-stock-val">₹0.00</div>
                                 <div class="kpi-sub" id="kpi-stock-units">0 Units across 0 SKUs</div>
                             </div>
                             <div class="kpi-icon-tile" style="background:#FFFBEB;color:#D97706;border:1px solid #FDE68A;">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                             </div>
                         </div>
-                        <div class="kpi-card" style="--kpi-accent:#8B5CF6;">
+                        <div class="kpi-card" style="--kpi-accent:#DC2626;cursor:pointer;" onclick="switchView('view-finance')" title="Click to pay Remaining Expenses &amp; Wholesale Bills">
                             <div>
-                                <div class="kpi-label">Registered Customers</div>
-                                <div class="kpi-val" id="kpi-cust-count">0</div>
-                                <div class="kpi-sub" id="kpi-low-stock">0 Low-Stock Alerts</div>
+                                <div class="kpi-label">Remaining Expenses</div>
+                                <div class="kpi-val" id="kpi-remaining-exp-count" style="color:#DC2626;">0 Pending</div>
+                                <div class="kpi-sub" id="kpi-remaining-exp-sub">Exp: ₹0 • Wholesale: ₹0</div>
+                                <span id="kpi-cust-count" style="display:none;">0</span>
+                                <span id="kpi-low-stock" style="display:none;">0</span>
                             </div>
-                            <div class="kpi-icon-tile" style="background:#F5F3FF;color:#7C3AED;border:1px solid #DDD6FE;">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <div class="kpi-icon-tile" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                             </div>
                         </div>
                     </div>
 
-                                        <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:12px;height:calc(100vh - 172px);">
-                        <div style="display:flex;flex-direction:column;gap:12px;min-height:0;">
-                            <!-- DYNAMIC SALES TREND & 30-DAY PREDICTION CHART -->
-                            <div class="panel" style="height:240px;flex-shrink:0;">
-                                <div class="panel-header">
-                                    <span>Sales Velocity &amp; 30-Day Revenue Prediction (Offline BI Engine)</span>
-                                    <div style="display:flex;align-items:center;gap:8px;">
-                                        <span id="bi-trend-badge" class="badge badge-blue">Calculating...</span>
-                                        <span id="bi-forecast-30d" class="mono" style="font-size:0.82rem;font-weight:700;color:#0A0A0A;">Est. 30D: ₹0</span>
-                                    </div>
+                    <!-- ROW 2: LEFT-SIDE SWIPEABLE DUAL-CHART DECK (58%) + RIGHT-SIDE CATEGORY SUMMARY (42%) -->
+                    <div style="display:grid;grid-template-columns:1.35fr 0.65fr;gap:12px;margin-bottom:12px;">
+                        <div class="panel bi-swipe-deck" id="crm-bi-swipe-deck" style="height:298px;display:flex;flex-direction:column;">
+                            <div class="bi-swipe-header">
+                                <div class="bi-tab-group">
+                                    <button type="button" class="bi-tab-pill active" id="crm-bi-tab-0" onclick="switchCrmBiSlide(0)">Sales Velocity</button>
+                                    <button type="button" class="bi-tab-pill" id="crm-bi-tab-1" onclick="switchCrmBiSlide(1)">Profit vs. Expenses</button>
                                 </div>
-                                <div style="padding:10px 14px;height:192px;position:relative;">
-                                    <canvas id="chart-sales-forecast"></canvas>
+                                <div class="bi-swipe-controls">
+                                    <span class="bi-swipe-hint">Swipe &#8596;</span>
+                                    <button type="button" class="bi-swipe-nav-btn" onclick="switchCrmBiSlide(0)" title="Sales Velocity Chart">&#8249;</button>
+                                    <button type="button" class="bi-swipe-nav-btn" onclick="switchCrmBiSlide(1)" title="Profit vs Expenses Chart">&#8250;</button>
                                 </div>
                             </div>
 
+                            <div class="bi-swipe-viewport" id="crm-bi-swipe-viewport">
+                                <div class="bi-swipe-track" id="crm-bi-swipe-track">
+                                    <!-- SLIDE 0: SALES VELOCITY MULTI-CHART STUDIO -->
+                                    <div class="bi-swipe-slide">
+                                        <div class="bi-slide-toolbar">
+                                            <span style="font-weight:800;font-size:0.8rem;color:#0F172A;">Sales Velocity Studio</span>
+                                            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                                                <select id="bi-range-select" class="select" style="height:25px;font-size:0.75rem;padding:0 6px;width:96px;" onchange="onBiRangeChange()">
+                                                    <option value="daily">Daily</option>
+                                                    <option value="monthly">Monthly</option>
+                                                    <option value="yearly">Yearly</option>
+                                                    <option value="custom">Custom Dates</option>
+                                                </select>
+                                                <input type="date" id="bi-start-date" class="input" style="display:none;height:25px;font-size:0.73rem;padding:0 4px;width:110px;" onchange="loadExecutiveBiCharts()" />
+                                                <input type="date" id="bi-end-date" class="input" style="display:none;height:25px;font-size:0.73rem;padding:0 4px;width:110px;" onchange="loadExecutiveBiCharts()" />
+                                                <select id="bi-chart-type" class="select" style="height:25px;font-size:0.75rem;padding:0 6px;width:118px;" onchange="renderExecutiveBiCharts()">
+                                                    <option value="line">Line Velocity</option>
+                                                    <option value="bar">Bar Graph</option>
+                                                    <option value="pie">Pie (Category)</option>
+                                                    <option value="doughnut">Doughnut (Pay)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div style="padding:4px 12px 6px;flex:1;min-height:0;position:relative;">
+                                            <canvas id="chart-sales-forecast"></canvas>
+                                        </div>
+                                    </div>
+
+                                    <!-- SLIDE 1: MOVABLE PROFIT VS EXPENSES CHART -->
+                                    <div class="bi-swipe-slide">
+                                        <div class="bi-slide-toolbar">
+                                            <span style="font-weight:800;font-size:0.8rem;color:#0F172A;">Profit vs. Expenses (Movable)</span>
+                                            <div style="display:flex;align-items:center;gap:4px;">
+                                                <button type="button" class="btn btn-xs" style="height:24px;padding:0 7px;" onclick="panProfitChart(-1)" title="Move Earlier">&#9664;</button>
+                                                <input type="range" id="bi-profit-pan-slider" min="0" max="0" value="0" style="width:76px;cursor:pointer;" oninput="onProfitSliderInput(this.value)" title="Slide to pan timeline" />
+                                                <button type="button" class="btn btn-xs" style="height:24px;padding:0 7px;" onclick="panProfitChart(1)" title="Move Later">&#9654;</button>
+                                                <select id="bi-profit-chart-type" class="select" style="height:25px;font-size:0.75rem;padding:0 6px;width:88px;" onchange="renderExecutiveBiCharts()">
+                                                    <option value="bar">Bar</option>
+                                                    <option value="line">Area Line</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div style="padding:4px 12px 6px;flex:1;min-height:0;position:relative;">
+                                            <canvas id="chart-profit-vs-expenses"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bi-swipe-dots">
+                                <button type="button" class="bi-swipe-dot active" id="crm-bi-dot-0" onclick="switchCrmBiSlide(0)" aria-label="Sales Velocity"></button>
+                                <button type="button" class="bi-swipe-dot" id="crm-bi-dot-1" onclick="switchCrmBiSlide(1)" aria-label="Profit vs Expenses"></button>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT-SIDE LIVE COMPANION PANEL: CATEGORY STOCK SUMMARY -->
+                        <div class="panel" style="height:298px;display:flex;flex-direction:column;min-height:0;">
+                            <div class="panel-header"><span>Category Stock Summary</span></div>
+                            <div class="table-wrap" style="flex:1;overflow-y:auto;">
+                                <table class="data-grid">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th class="text-center">SKUs</th>
+                                            <th class="text-center">Units</th>
+                                            <th class="text-right">Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dash-cat-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1.35fr 0.65fr;gap:12px;height:calc(100vh - 484px);min-height:240px;">
+                        <div style="display:flex;flex-direction:column;gap:12px;min-height:0;">
                             <!-- RECENT BILLS -->
                             <div class="panel" style="flex:1;min-height:0;">
                                 <div class="panel-header">
@@ -2344,23 +2597,6 @@
                         </div>
 
                         <div style="display:flex;flex-direction:column;gap:12px;min-height:0;">
-                            <div class="panel" style="flex:1;min-height:0;">
-                                <div class="panel-header"><span>Category Stock Summary</span></div>
-                                <div class="table-wrap">
-                                    <table class="data-grid">
-                                        <thead>
-                                            <tr>
-                                                <th>Category</th>
-                                                <th class="text-center">SKUs</th>
-                                                <th class="text-center">Units</th>
-                                                <th class="text-right">Value</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="dash-cat-tbody"></tbody>
-                                    </table>
-                                </div>
-                            </div>
-
                             <div class="panel" style="flex:1;min-height:0;">
                                 <div class="panel-header"><span>Stock-Out Prediction &amp; Restock Queue</span></div>
                                 <div class="table-wrap">
@@ -2458,7 +2694,22 @@
                                 </div>
                                 <div class="field">
                                     <label>SKU Prefix *</label>
-                                    <input type="text" id="mat-prefix" class="input mono" value="SKU-SHW" />
+                                    <input type="text" id="mat-prefix" class="input mono" value="NV-GG-" />
+                                </div>
+                                <div class="field">
+                                    <label>Item Type (Garment / Fabric Thaan)</label>
+                                    <select id="mat-item-type" class="select" onchange="toggleMatrixThaanFields()">
+                                        <option value="garment">Garment (Pieces / Sizes)</option>
+                                        <option value="fabric">Fabric Thaan / Bundles (Meters)</option>
+                                    </select>
+                                </div>
+                                <div class="field" id="mat-thaan-count-wrap" style="display:none;">
+                                    <label>No. of Thaans / Bundles</label>
+                                    <input type="number" id="mat-bundle-count" class="input mono" value="5" min="0" step="0.5" oninput="syncMatrixThaanMeters()" />
+                                </div>
+                                <div class="field" id="mat-thaan-mtr-wrap" style="display:none;">
+                                    <label>Meters per Thaan</label>
+                                    <input type="number" id="mat-meters-per-bundle" class="input mono" value="20" min="0" step="0.5" oninput="syncMatrixThaanMeters()" />
                                 </div>
                                 <div class="field">
                                     <label>Category</label>
@@ -2601,10 +2852,207 @@
                                 <!-- ========================================================= -->
                 <!-- 6. BUSINESS SETTINGS, SOCIAL MEDIA HUB & VERCEL SYNC       -->
                 <!-- ========================================================= -->
+                                <section id="view-finance" class="view-pane">
+                    <div class="settings-tabs" style="margin-bottom:12px;">
+                        <button type="button" class="settings-tab active" data-ftab="ftab-expenses" onclick="switchFinanceTab('ftab-expenses')">Daily &amp; Shop Maintenance</button>
+                        <button type="button" class="settings-tab" data-ftab="ftab-staff" onclick="switchFinanceTab('ftab-staff')">Staff Smart Calendar &amp; Salaries</button>
+                        <button type="button" class="settings-tab" data-ftab="ftab-payables" onclick="switchFinanceTab('ftab-payables')">Wholesale Pending Bills</button>
+                    </div>
+
+                    <!-- TAB 1: DAILY & SHOP MAINTENANCE EXPENSES -->
+                    <div id="ftab-expenses" class="finance-tab-pane" style="display:block;">
+                        <div style="display:grid;grid-template-columns:340px 1fr;gap:12px;">
+                            <div class="panel" style="padding:14px;">
+                                <div style="font-weight:800;font-size:0.92rem;margin-bottom:10px;">Record Shop / Maintenance Expense</div>
+                                <div style="display:flex;flex-direction:column;gap:8px;">
+                                    <div class="field"><label>Expense Title *</label><input type="text" id="exp-title" class="input" placeholder="e.g. Showroom Rent / Electricity / Tea" /></div>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                        <div class="field">
+                                            <label>Category</label>
+                                            <select id="exp-category" class="select">
+                                                <option value="Shop Maintenance">Shop Maintenance</option>
+                                                <option value="Showroom Rent">Showroom Rent</option>
+                                                <option value="Electricity &amp; AC">Electricity &amp; AC</option>
+                                                <option value="Packaging &amp; Bags">Packaging &amp; Bags</option>
+                                                <option value="Daily Petty Cash">Daily Petty Cash</option>
+                                                <option value="Tailor Supplies">Tailor Supplies</option>
+                                                <option value="Courier &amp; Transport">Courier &amp; Transport</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                        </div>
+                                        <div class="field"><label>Amount (₹) *</label><input type="number" id="exp-amount" class="input mono" placeholder="0" min="1" step="1" /></div>
+                                    </div>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                        <div class="field"><label>Date</label><input type="date" id="exp-date" class="input" /></div>
+                                        <div class="field">
+                                            <label>Status</label>
+                                            <select id="exp-status" class="select">
+                                                <option value="PAID">Paid Now (Deducts Profit)</option>
+                                                <option value="PENDING">Pending (Remaining Due)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                        <div class="field">
+                                            <label>Payment Mode</label>
+                                            <select id="exp-mode" class="select">
+                                                <option value="Cash">Cash</option>
+                                                <option value="Online">Online (UPI / Bank)</option>
+                                            </select>
+                                        </div>
+                                        <div class="field"><label>Due Date (Optional)</label><input type="date" id="exp-due" class="input" /></div>
+                                    </div>
+                                    <div class="field"><label>Notes</label><input type="text" id="exp-notes" class="input" placeholder="Bill reference / vendor note..." /></div>
+                                    <button type="button" class="btn btn-primary" onclick="submitShopExpense()">+ Save Expense</button>
+                                </div>
+                            </div>
+                            <div class="panel" style="display:flex;flex-direction:column;max-height:calc(100vh - 175px);">
+                                <div class="panel-header">
+                                    <span>Expenses &amp; Maintenance Ledger</span>
+                                    <div style="display:flex;gap:6px;align-items:center;">
+                                        <select id="exp-filter-status" class="select" style="height:28px;font-size:0.78rem;width:115px;" onchange="loadExpensesList()">
+                                            <option value="ALL">All Status</option>
+                                            <option value="PENDING">Pending Only</option>
+                                            <option value="PAID">Paid Only</option>
+                                        </select>
+                                        <button type="button" class="btn btn-xs" onclick="loadExpensesList()">Refresh</button>
+                                    </div>
+                                </div>
+                                <div class="table-wrap" style="flex:1;overflow-y:auto;">
+                                    <table class="data-grid">
+                                        <thead><tr><th>Date</th><th>Title &amp; Category</th><th>Mode</th><th class="text-right">Amount</th><th class="text-center">Status</th><th class="text-right">Action</th></tr></thead>
+                                        <tbody id="exp-list-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: STAFF ROSTER, SMART ATTENDANCE CALENDAR & SALARY SLIPS -->
+                    <div id="ftab-staff" class="finance-tab-pane" style="display:none;">
+                        <div style="display:grid;grid-template-columns:360px 1fr;gap:12px;">
+                            <div style="display:flex;flex-direction:column;gap:10px;">
+                                <div class="panel" style="padding:12px;">
+                                    <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">Add Staff Member</div>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                                        <input type="text" id="stf-name" class="input" placeholder="Full Name *" />
+                                        <input type="text" id="stf-role" class="input" placeholder="Role (e.g. Tailor)" />
+                                        <input type="text" id="stf-phone" class="input mono" placeholder="WhatsApp Mobile *" />
+                                        <input type="number" id="stf-salary" class="input mono" placeholder="Monthly Salary ₹ *" />
+                                    </div>
+                                    <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="submitStaffMember()">+ Add Staff Member</button>
+                                </div>
+                                <div class="panel" style="flex:1;max-height:calc(100vh - 340px);display:flex;flex-direction:column;">
+                                    <div class="panel-header"><span>Active Staff Roster</span><button type="button" class="btn btn-xs" onclick="loadStaffRoster()">Refresh</button></div>
+                                    <div id="staff-roster-list" style="overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:8px;"></div>
+                                </div>
+                            </div>
+
+                            <!-- SMART MONTHLY CALENDAR & TICK-MARK SALARY PAYOUT -->
+                            <div class="panel" style="padding:14px;display:flex;flex-direction:column;max-height:calc(100vh - 175px);overflow-y:auto;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+                                    <div>
+                                        <div id="cal-staff-title" style="font-weight:900;font-size:1.05rem;">Select a Staff Member to Open Smart Calendar</div>
+                                        <div style="font-size:0.78rem;color:var(--text-muted);">Click any day to cycle: 🟢 Present (1.0) &bull; 🟡 Half Day (0.5) &bull; 🔴 Absent (0) &bull; 🔵 Paid Off (1.0)</div>
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:6px;">
+                                        <button type="button" class="btn btn-xs" onclick="shiftStaffCalMonth(-1)">&#9664;</button>
+                                        <input type="month" id="cal-month-picker" class="input mono" style="height:30px;width:142px;" onchange="reloadSelectedStaffCalendar()" />
+                                        <button type="button" class="btn btn-xs" onclick="shiftStaffCalMonth(1)">&#9654;</button>
+                                    </div>
+                                </div>
+                                <div id="staff-calendar-host" style="color:var(--text-muted);text-align:center;padding:40px 10px;">
+                                    Click any staff member on the left to manage their Smart Attendance Calendar, advances, and 1-click Monthly Salary Receipt PDF + WhatsApp payout.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: WHOLESALE SHOP PENDING BILLS (ACCOUNTS PAYABLE) -->
+                    <div id="ftab-payables" class="finance-tab-pane" style="display:none;">
+                        <div style="display:grid;grid-template-columns:340px 1fr;gap:12px;">
+                            <div class="panel" style="padding:14px;">
+                                <div style="font-weight:800;font-size:0.92rem;margin-bottom:10px;">Add Wholesale Shop Stock Bill</div>
+                                <div style="display:flex;flex-direction:column;gap:8px;">
+                                    <div class="field"><label>Wholesale Shop Name *</label><input type="text" id="pay-vendor" class="input" placeholder="e.g. Surat Royal Textiles" /></div>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                        <div class="field"><label>Invoice / Bill No</label><input type="text" id="pay-inv" class="input mono" placeholder="e.g. WH-204" /></div>
+                                        <div class="field"><label>Due Date</label><input type="date" id="pay-due" class="input" /></div>
+                                    </div>
+                                    <div class="field"><label>Garments / Fabrics Purchased</label><input type="text" id="pay-summary" class="input" placeholder="e.g. 12 Handwork Sherwanis, 4 Thaan Silk" /></div>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                        <div class="field"><label>Total Bill Amount (₹) *</label><input type="number" id="pay-total" class="input mono" placeholder="0" /></div>
+                                        <div class="field"><label>Paid Now (₹)</label><input type="number" id="pay-paid" class="input mono" value="0" /></div>
+                                    </div>
+                                    <div class="field">
+                                        <label>Payment Mode (if paid now)</label>
+                                        <select id="pay-mode" class="select"><option value="Cash">Cash</option><option value="Online">Online (UPI / Bank)</option></select>
+                                    </div>
+                                    <button type="button" class="btn btn-primary" onclick="submitWholesaleBill()">+ Add Wholesale Pending Bill</button>
+                                </div>
+                            </div>
+                            <div class="panel" style="display:flex;flex-direction:column;max-height:calc(100vh - 175px);">
+                                <div class="panel-header"><span>Wholesale Shop Payables &amp; Pending Stock Bills</span><button type="button" class="btn btn-xs" onclick="loadPayablesList()">Refresh</button></div>
+                                <div class="table-wrap" style="flex:1;overflow-y:auto;">
+                                    <table class="data-grid">
+                                        <thead><tr><th>Vendor &amp; Invoice</th><th>Garments in Stock</th><th class="text-right">Total</th><th class="text-right">Paid</th><th class="text-right">Pending</th><th class="text-center">Status</th><th class="text-right">Action</th></tr></thead>
+                                        <tbody id="payables-list-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- 5C. ORGANIZED BUSINESS DOCUMENT VAULT & FILE STORAGE      -->
+                <!-- ========================================================= -->
+                <section id="view-vault" class="view-pane">
+                    <div class="panel" style="height:calc(100vh - 115px);display:flex;flex-direction:column;">
+                        <div class="panel-header" style="flex-wrap:wrap;gap:8px;">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <span style="font-weight:900;">Business Document Vault &amp; File Storage</span>
+                                <span id="vault-stats-badge" class="badge badge-blue mono">0 Files • 0 KB</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                <input type="text" id="vault-search" class="input" style="height:32px;width:210px;" placeholder="Search PDFs, bills, images..." oninput="loadVaultFiles()" />
+                                <select id="vault-cat-filter" class="select" style="height:32px;width:165px;" onchange="loadVaultFiles()">
+                                    <option value="ALL">All Folders</option>
+                                    <option value="customer_bills">Customer Bill PDFs</option>
+                                    <option value="staff_slips">Staff Salary Slips</option>
+                                    <option value="wholesale_bills">Wholesale Bills</option>
+                                    <option value="garment_photos">Garment Photos</option>
+                                    <option value="shop_expenses">Shop Expense Bills</option>
+                                    <option value="legal_other">Legal &amp; Other Docs</option>
+                                </select>
+                                <button type="button" class="btn btn-primary" style="height:32px;" onclick="triggerVaultUpload()">+ Upload PDFs / Images</button>
+                                <button type="button" class="btn btn-xs" style="height:32px;" onclick="loadVaultFiles()">Refresh</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap" style="flex:1;overflow-y:auto;">
+                            <table class="data-grid">
+                                <thead>
+                                    <tr>
+                                        <th>File Title &amp; Name</th>
+                                        <th>Folder Category</th>
+                                        <th>Reference / Tags</th>
+                                        <th class="text-center">Type</th>
+                                        <th class="text-right">Size</th>
+                                        <th>Date Stored</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vault-files-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
                 <section id="view-settings" class="view-pane">
                     <div class="settings-tabs">
                         <button type="button" class="settings-tab active" data-stab="stab-general" onclick="switchSettingsTab('stab-general')">Business &amp; Customizations</button>
                         <button type="button" class="settings-tab" data-stab="stab-social" onclick="switchSettingsTab('stab-social')">Social Media &amp; Campaigns</button>
+                        <button type="button" class="settings-tab" onclick="openAuditLogModal()">Audit Trail</button>
                         <button type="button" class="settings-tab" data-stab="stab-cloud" onclick="switchSettingsTab('stab-cloud')">Online Dashboard (Vercel)</button>
                     </div>
 
@@ -3459,9 +3907,103 @@
     </div>
 
 <script>window.APP_INTERFACE = "erp";</script>
+    <div id="modal-audit-log" class="modal-bg">
+        <div class="modal-box" style="width:760px;max-width:95vw;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div class="modal-head">
+                <span style="font-weight:800;">Immutable Governance &amp; Audit Trail</span>
+                <button type="button" class="btn btn-xs" onclick="closeModal('modal-audit-log')">&times;</button>
+            </div>
+            <div style="padding:12px;max-height:460px;overflow-y:auto;">
+                <table class="data-grid">
+                    <thead><tr><th>Time</th><th>Role</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+                    <tbody id="audit-log-tbody"><tr><td colspan="5" class="text-center">Loading audit trail...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SMART 2-MODE CUSTOMER DELETE MODAL -->
+    <div id="modal-delete-customer" class="modal-bg">
+        <div class="modal-box" style="width:480px;max-width:95vw;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div class="modal-head">
+                <span style="font-weight:800;color:#DC2626;">Delete Customer &amp; History</span>
+                <button type="button" class="btn btn-xs" onclick="closeModal('modal-delete-customer')">&times;</button>
+            </div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+                <input type="hidden" id="del-cust-id" />
+                <div id="del-cust-summary" style="font-size:0.9rem;color:#0F172A;line-height:1.45;"></div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                    <button type="button" class="btn btn-danger" style="justify-content:center;padding:10px;font-weight:700;" onclick="confirmDeleteCustomerMode('wipe')">
+                        Wipe Customer + Delete ALL Their Receipts &amp; Restock Items
+                    </button>
+                    <button type="button" class="btn" style="justify-content:center;padding:10px;font-weight:600;" onclick="confirmDeleteCustomerMode('unlink')">
+                        Delete Customer Profile Only (Keep Receipts as Walk-in)
+                    </button>
+                    <button type="button" class="btn" style="justify-content:center;" onclick="closeModal('modal-delete-customer')">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK EDIT RECEIPT MODAL -->
+    <div id="modal-edit-receipt" class="modal-bg">
+        <div class="modal-box" style="width:460px;max-width:95vw;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div class="modal-head">
+                <span id="edit-bill-title" style="font-weight:800;">Edit Receipt</span>
+                <button type="button" class="btn btn-xs" onclick="closeModal('modal-edit-receipt')">&times;</button>
+            </div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+                <input type="hidden" id="edit-bill-id" />
+                <div class="field">
+                    <label>Payment Mode</label>
+                    <select id="edit-bill-mode" class="select">
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Split">Split</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Customer Name</label>
+                    <input type="text" id="edit-bill-cname" class="input" />
+                </div>
+                <div class="field">
+                    <label>Customer Phone</label>
+                    <input type="text" id="edit-bill-cphone" class="input mono" />
+                </div>
+                <div class="field">
+                    <label>Receipt Notes / Remarks</label>
+                    <input type="text" id="edit-bill-notes" class="input" placeholder="Optional note..." />
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+                    <button type="button" class="btn" onclick="closeModal('modal-edit-receipt')">Cancel</button>
+                    <button type="button" class="btn btn-dark" onclick="saveEditReceiptModal()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NATIVE MONOCHROME TOAST STACK & CTRL+K QUICK COMMAND PALETTE -->
+    <div id="agm-toast-host" aria-live="polite"></div>
+
+    <div id="modal-command-palette" class="modal-bg">
+        <div class="modal-box" style="width:580px;max-width:95vw;background:#FFFFFF;border:2px solid #0A0A0A;">
+            <div style="padding:10px 14px;border-bottom:1px solid #E5E5E5;display:flex;align-items:center;gap:10px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="cmdk-input" class="input" style="flex:1;border:none!important;box-shadow:none!important;font-size:0.96rem;font-weight:600;" placeholder="Type command, SKU, customer name or bill no..." oninput="renderCommandPalette()" onkeydown="onCmdkKey(event)" />
+                <button type="button" class="btn btn-xs" onclick="closeModal('modal-command-palette')">ESC</button>
+            </div>
+            <div id="cmdk-results" style="max-height:360px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+    </div>
+
+
 <script src="vendor/chart.umd.min.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
 <script src="app.js"></script>
+<script src="web_api_bridge.js"></script>
+<script src="finance_vault_ui.js"></script>
 <script>
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

@@ -448,6 +448,55 @@ module.exports = async function handler(req, res) {
                 return res.status(200).json({ ok: true, message: "Business profile saved to Neon Cloud." });
             }
 
+            if (action === "uploadVaultFile") {
+                const title = String(body.title || body.original_name || "Document").trim();
+                const category = String(body.category || "legal_other").trim();
+                const originalName = String(body.original_name || "file.bin").trim();
+                const mimeType = String(body.mime_type || "application/octet-stream").trim();
+                const fileExt = String(body.file_ext || (originalName.includes(".") ? "." + originalName.split(".").pop().toLowerCase() : "")).trim();
+                const base64Data = String(body.file_data_base64 || "");
+                const fileSize = Number(body.file_size_bytes || Math.round((base64Data.length * 3) / 4));
+                if (fileSize > 4 * 1024 * 1024) {
+                    return res.status(400).json({ ok: false, error: "File exceeds 4 MB online vault limit." });
+                }
+                await queryWrite("ALTER TABLE business_files ADD COLUMN IF NOT EXISTS file_data_base64 TEXT DEFAULT ''").catch(() => {});
+                const r = await queryWrite(
+                    `INSERT INTO business_files (title, category, original_name, stored_rel_path, mime_type, file_ext, file_size_bytes, tags, linked_ref, notes, file_data_base64)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id, title, category, original_name, mime_type, file_ext, file_size_bytes, tags, linked_ref, notes, created_at`,
+                    [
+                        title,
+                        category,
+                        originalName,
+                        `cloud-vault/${category}/${Date.now()}_${originalName.replace(/[^a-zA-Z0-9._-]/g, "_")}`,
+                        mimeType,
+                        fileExt,
+                        fileSize,
+                        String(body.tags || "").trim(),
+                        String(body.linked_ref || "").trim(),
+                        String(body.notes || "").trim(),
+                        base64Data,
+                    ]
+                );
+                return res.status(200).json({ ok: true, file: r.rows[0] });
+            }
+
+            if (action === "deleteVaultFile") {
+                const id = Number(body.id || 0);
+                if (!id) return res.status(400).json({ ok: false, error: "Invalid vault file ID" });
+                await queryWrite("DELETE FROM business_files WHERE id = $1", [id]);
+                return res.status(200).json({ ok: true });
+            }
+
+            if (action === "saveBusinessRules") {
+                const rules = body.rules || body;
+                await queryWrite("ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS business_rules_json TEXT DEFAULT '{}'").catch(() => {});
+                await queryWrite(
+                    "UPDATE store_settings SET business_rules_json = $1, updated_at = CURRENT_TIMESTAMP WHERE id = 1",
+                    [typeof rules === "string" ? rules : JSON.stringify(rules)]
+                );
+                return res.status(200).json({ ok: true, rules });
+            }
+
             return res.status(400).json({ ok: false, error: "Unknown POST action" });
         }
 
@@ -467,6 +516,143 @@ module.exports = async function handler(req, res) {
         if (action === "summary") {
             const summary = await computeSummary(period, startDate, endDate);
             return res.status(200).json({ ok: true, summary });
+        }
+
+        if (action === "expenses") {
+            const statusFilter = String((req.query && req.query.status) || "").trim().toUpperCase();
+            const search = String((req.query && req.query.search) || "").trim().toLowerCase();
+            const rows = await safeQuery(
+                `SELECT id, expense_date, expense_type, category, title, amount, status, payment_mode, salary_month, notes, created_at
+                 FROM shop_expenses ORDER BY expense_date DESC, id DESC LIMIT 200`
+            );
+            const filtered = rows.filter((r) => {
+                if (statusFilter && statusFilter !== "ALL" && String(r.status || "").toUpperCase() !== statusFilter) return false;
+                if (search && !`${r.title} ${r.category} ${r.notes || ""}`.toLowerCase().includes(search)) return false;
+                return true;
+            });
+            return res.status(200).json({ ok: true, expenses: filtered });
+        }
+
+        if (action === "staff") {
+            const staff = await getStaffAttendanceOverview();
+            return res.status(200).json({ ok: true, staff });
+        }
+
+        if (action === "staffCalendar") {
+            const staffId = Number((req.query && req.query.staffId) || 0);
+            const month = String((req.query && req.query.month) || getISTDateString().slice(0, 7)).slice(0, 7);
+            if (!staffId) return res.status(400).json({ ok: false, error: "staffId required" });
+            const [sRows, attRows, paidRows] = await Promise.all([
+                safeQuery("SELECT * FROM staff_members WHERE id = $1 LIMIT 1", [staffId]),
+                safeQuery(
+                    `SELECT TO_CHAR(att_date, 'YYYY-MM-DD') AS att_date, status, COALESCE(advance_amount, 0) AS advance_amount, COALESCE(notes, '') AS notes
+                     FROM staff_attendance
+                     WHERE staff_id = $1 AND TO_CHAR(att_date, 'YYYY-MM') = $2
+                     ORDER BY att_date ASC`,
+                    [staffId, month]
+                ),
+                safeQuery(
+                    `SELECT COALESCE(SUM(amount), 0) AS paid_salary
+                     FROM shop_expenses
+                     WHERE staff_id = $1 AND salary_month = $2 AND status = 'PAID'`,
+                    [staffId, month]
+                ),
+            ]);
+            const staff = sRows[0];
+            if (!staff) return res.status(404).json({ ok: false, error: "Staff not found" });
+            let present = 0, half = 0, absent = 0, leave = 0, holiday = 0, totalAdvance = 0;
+            const daysMap = {};
+            for (const r of attRows) {
+                daysMap[r.att_date] = { status: r.status, advance_amount: Number(r.advance_amount || 0), notes: r.notes || "" };
+                const st = String(r.status || "").toUpperCase();
+                if (st === "PRESENT") present++;
+                else if (st === "HALF_DAY") half++;
+                else if (st === "ABSENT") absent++;
+                else if (st === "LEAVE") leave++;
+                else if (st === "HOLIDAY") holiday++;
+                totalAdvance += Number(r.advance_amount || 0);
+            }
+            const [yr, mo] = month.split("-").map(Number);
+            const daysInMonth = new Date(yr, mo, 0).getDate() || 30;
+            const monthlySalary = Number(staff.monthly_salary || 0);
+            const dailyRate = monthlySalary / daysInMonth;
+            const effectiveDays = present + half * 0.5 + holiday;
+            const earnedSalary = Math.round(effectiveDays * dailyRate);
+            const paidSalary = Number(paidRows[0]?.paid_salary || 0);
+            const netPayable = Math.max(0, Math.round(earnedSalary - totalAdvance - paidSalary));
+            return res.status(200).json({
+                ok: true,
+                staff,
+                month,
+                daysInMonth,
+                days: daysMap,
+                attendance: attRows,
+                summary: {
+                    present, half, absent, leave, holiday,
+                    effectiveDays,
+                    monthlySalary,
+                    dailyRate: Math.round(dailyRate),
+                    earnedSalary,
+                    totalAdvance: Math.round(totalAdvance),
+                    paidSalary: Math.round(paidSalary),
+                    netPayable,
+                },
+            });
+        }
+
+        if (action === "payables") {
+            const payables = await safeQuery(`
+                SELECT pb.id, pb.purchase_no, pb.supplier_name, pb.invoice_no, pb.grand_total, pb.paid_amount,
+                       COALESCE(pb.balance_pending, GREATEST(0, pb.grand_total - pb.paid_amount)) AS balance_pending,
+                       pb.payment_status, pb.due_date, pb.garment_summary, pb.notes, pb.created_at
+                FROM purchase_bills pb
+                ORDER BY CASE WHEN COALESCE(pb.payment_status,'PENDING')='PAID' THEN 1 ELSE 0 END, pb.id DESC
+                LIMIT 200
+            `);
+            return res.status(200).json({ ok: true, payables });
+        }
+
+        if (action === "vaultFiles") {
+            const cat = String((req.query && req.query.category) || "").trim();
+            const search = String((req.query && req.query.search) || "").trim().toLowerCase();
+            const rows = await safeQuery(
+                `SELECT id, title, category, original_name, stored_rel_path, mime_type, file_ext, file_size_bytes, tags, linked_ref, notes, created_at
+                 FROM business_files ORDER BY created_at DESC, id DESC LIMIT 200`
+            );
+            const files = rows.filter((f) => {
+                if (cat && cat !== "all" && f.category !== cat) return false;
+                if (search && !`${f.title} ${f.original_name} ${f.tags || ""} ${f.notes || ""}`.toLowerCase().includes(search)) return false;
+                return true;
+            });
+            return res.status(200).json({ ok: true, files });
+        }
+
+        if (action === "downloadVaultFile") {
+            const id = Number((req.query && req.query.id) || 0);
+            const relPath = String((req.query && req.query.relPath) || "").trim();
+            if (!id && !relPath) return res.status(400).json({ ok: false, error: "File ID or relPath required" });
+            await queryWrite("ALTER TABLE business_files ADD COLUMN IF NOT EXISTS file_data_base64 TEXT DEFAULT ''").catch(() => {});
+            const rows = id
+                ? await safeQuery(
+                      `SELECT id, title, original_name, mime_type, file_ext, file_size_bytes, COALESCE(file_data_base64, '') AS file_data_base64
+                       FROM business_files WHERE id = $1 LIMIT 1`,
+                      [id]
+                  )
+                : await safeQuery(
+                      `SELECT id, title, original_name, mime_type, file_ext, file_size_bytes, COALESCE(file_data_base64, '') AS file_data_base64
+                       FROM business_files WHERE stored_rel_path = $1 LIMIT 1`,
+                      [relPath]
+                  );
+            if (!rows[0]) return res.status(404).json({ ok: false, error: "Vault file not found" });
+            return res.status(200).json({ ok: true, file: rows[0] });
+        }
+
+        if (action === "auditLogs") {
+            const logs = await safeQuery(
+                `SELECT id, actor_role, action_type, entity_type, entity_ref, summary, created_at
+                 FROM audit_logs ORDER BY id DESC LIMIT 150`
+            );
+            return res.status(200).json({ ok: true, logs });
         }
 
         if (action === "biAnalytics") {

@@ -406,6 +406,12 @@ async function refreshAll() {
 // 1. DASHBOARD
 // ============================================================================
 function renderDashboard() {
+    if (typeof renderLiveProfitKpis === "function") {
+        renderLiveProfitKpis().catch(() => {});
+    }
+    if (typeof loadExecutiveBiCharts === "function") {
+        loadExecutiveBiCharts().catch(() => {});
+    }
     const k = STATE.kpis;
     if (!document.getElementById("kpi-today-rev")) return;
     document.getElementById("kpi-today-rev").textContent = fmtINR(k.today_revenue);
@@ -753,6 +759,24 @@ async function saveGarmentForm() {
     }
     closeModal("modal-garment");
     await refreshAll();
+}
+
+function toggleMatrixThaanFields() {
+    const isFabric = (document.getElementById("mat-item-type")?.value || "garment") === "fabric";
+    const cWrap = document.getElementById("mat-thaan-count-wrap");
+    const mWrap = document.getElementById("mat-thaan-mtr-wrap");
+    const szWrap = document.getElementById("mat-sizes")?.closest(".field");
+    if (cWrap) cWrap.style.display = isFabric ? "flex" : "none";
+    if (mWrap) mWrap.style.display = isFabric ? "flex" : "none";
+    if (szWrap) szWrap.style.display = isFabric ? "none" : "flex";
+    if (isFabric) syncMatrixThaanMeters();
+}
+
+function syncMatrixThaanMeters() {
+    const b = parseFloat(document.getElementById("mat-bundle-count")?.value || 0);
+    const m = parseFloat(document.getElementById("mat-meters-per-bundle")?.value || 0);
+    const qEl = document.getElementById("mat-qty");
+    if (qEl && b > 0 && m > 0) qEl.value = String(+(b * m).toFixed(2));
 }
 
 async function submitMatrix() {

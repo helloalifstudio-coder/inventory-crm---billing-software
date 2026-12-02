@@ -398,6 +398,44 @@ module.exports = async function handler(req, res) {
             });
         }
 
+        if (req.method === "PUT") {
+            const body = req.body || {};
+            const billId = Number(body.id || (req.query && req.query.id) || 0);
+            if (!billId) return res.status(400).json({ ok: false, error: "Bill id required" });
+
+            const existingRes = await queryRead("SELECT * FROM bills WHERE id = $1 LIMIT 1", [billId]);
+            const existing = existingRes.rows[0];
+            if (!existing) return res.status(404).json({ ok: false, error: "Bill not found" });
+
+            const customerName = String(body.customer_name ?? existing.customer_name ?? "Walk-in Customer").trim();
+            const customerPhone = String(body.customer_phone ?? existing.customer_phone ?? "").trim();
+            const paymentMode = String(body.payment_mode ?? existing.payment_mode ?? "Cash").trim();
+            const notes = String(body.notes ?? existing.notes ?? "").trim();
+            const status = String(body.status ?? existing.status ?? "COMPLETED").trim().toUpperCase();
+
+            const out = await runDualWrite(async (client) => {
+                const up = await client.query(
+                    `UPDATE bills
+                     SET customer_name = $1,
+                         customer_phone = $2,
+                         payment_mode = $3,
+                         notes = $4,
+                         status = $5
+                     WHERE id = $6
+                     RETURNING *`,
+                    [customerName, customerPhone, paymentMode, notes, status, billId]
+                );
+                await client.query(
+                    `INSERT INTO audit_logs (actor_role, action_type, entity_type, entity_ref, summary)
+                     VALUES ($1, 'EDIT_BILL', 'BILL', $2, $3)`,
+                    [session.role, existing.bill_no, `Edited bill ${existing.bill_no} (${customerName}, ${paymentMode}, ${status})`]
+                );
+                return up.rows[0];
+            });
+
+            return res.status(200).json({ ok: true, bill: out.result, writtenTo: out.writtenTo });
+        }
+
         if (req.method === "DELETE") {
             const billId = req.query.id ? Number(req.query.id) : null;
             const billNo = req.query.bill_no ? String(req.query.bill_no).trim() : null;
