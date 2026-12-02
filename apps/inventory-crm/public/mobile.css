@@ -1,8 +1,6 @@
 /* ============================================================================
-   AGM SHOWROOM SUITE v9.1 — ZERO-OVERFLOW MOBILE-FIRST RESPONSIVE ENGINE
-   Shared cleanly across Online Inventory CRM & Online Billing Counter POS.
-   Desktop (>= 1041px) stays 100% untouched. Phones (360-780px) & Tablets (781-1040px)
-   get native app-grade touch UX with strict ZERO horizontal overflow.
+   AGM SHOWROOM SUITE v9.2 — ALL-SCREEN UI/UX PERFECTION ENGINE
+   Covers: 360px Android -> 430px iPhone -> Landscape -> iPad -> 1366px Laptop -> 4K.
    ============================================================================ */
 
 html, body {
@@ -10,6 +8,19 @@ html, body {
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
     overscroll-behavior-x: none;
+}
+
+/* Allow natural mobile/desktop copy-paste for Bill Nos, Phones, SKUs, Amounts */
+td, th, .mono, strong, p, .kpi-val, .dmart-led-val, input, textarea {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+}
+
+/* Remove Windows Electron frameless-window 152px titlebar padding on Web Browsers! */
+body.interface-pos .topbar,
+body.interface-erp .topbar {
+    padding-right: 14px !important;
+    -webkit-app-region: no-drag !important;
 }
 
 .app-shell, .workspace, .main-area, .content-area, .view-pane, .panel, .card, .modal-box,
@@ -24,18 +35,43 @@ html, body {
     -webkit-overflow-scrolling: touch;
 }
 
-/* Mobile POS Switcher & Floating Cart Bar — hidden on Desktop */
+/* Touch-friendly minimum gap between adjacent action buttons */
+td .btn + .btn,
+.panel-header .btn + .btn {
+    margin-left: 4px;
+}
+
+/* Mobile POS Switcher & Floating Cart Bar — hidden on Desktop/Tablet */
 .agm-mob-pos-tabs,
 .agm-mob-pos-fab {
     display: none !important;
 }
 
 /* ============================================================================
-   1. COMPACT LAPTOP (1041px - 1360px)
+   1. COMPACT LAPTOP & LANDSCAPE TABLET (901px - 1360px)
    ============================================================================ */
-@media (max-width: 1360px) and (min-width: 1041px) {
-    #app-sidebar.sidebar { width: 205px !important; }
-    .dmart-pos-layout { grid-template-columns: 1fr 340px !important; }
+@media (max-width: 1360px) and (min-width: 901px) {
+    #app-sidebar.sidebar { width: 200px !important; }
+    .dmart-pos-layout { grid-template-columns: minmax(0, 1fr) 335px !important; }
+    .topbar { flex-wrap: wrap !important; height: auto !important; min-height: 44px; padding: 6px 12px !important; gap: 6px; }
+}
+
+/* Short-height Laptops (e.g. 1366x768, 1280x720): prevent 100vh lock clipping */
+@media (max-height: 820px) and (min-width: 781px) {
+    html, body, body.interface-erp, body.interface-pos,
+    .app-shell, .workspace, .content-area, .view-pane {
+        height: auto !important;
+        min-height: 100vh;
+        overflow-y: auto !important;
+    }
+    .dmart-pos-layout {
+        height: auto !important;
+        min-height: calc(100vh - 96px);
+    }
+    .dmart-right-dock {
+        max-height: none !important;
+        overflow: visible !important;
+    }
 }
 
 /* ============================================================================
@@ -68,10 +104,10 @@ html, body {
 }
 
 /* ============================================================================
-   3. TABLET & MOBILE UNLOCK (<= 1040px)
+   3. TABLET PORTRAIT & MOBILE UNLOCK (<= 900px)
    Uses minmax(0, 1fr) + child min-width: 0 so wide tables NEVER stretch grids.
    ============================================================================ */
-@media (max-width: 1040px) {
+@media (max-width: 900px) {
     html, body, body.interface-erp, body.interface-pos,
     .app-shell, .workspace, .content-area, .view-pane {
         height: auto !important;
@@ -266,8 +302,8 @@ html, body {
     }
 }
 
-/* Keep 2-col inline sub-fields (e.g. Date+Amount) tidy ONLY on tablets (540px - 1040px) */
-@media (min-width: 540px) and (max-width: 1040px) {
+/* Keep 2-col inline sub-fields (e.g. Date+Amount) tidy ONLY on tablets (540px - 900px) */
+@media (min-width: 540px) and (max-width: 900px) {
     #view-finance .card [style*="grid-template-columns:1fr 1fr"],
     .modal-box [style*="grid-template-columns:1fr 1fr"],
     #cust-detail-body [style*="grid-template-columns:repeat(4,1fr)"] {
@@ -628,7 +664,45 @@ html, body {
 }
 
 /* ============================================================================
-   5. SMALL PHONES (<= 480px)
+   5. PHONE LANDSCAPE & ULTRA-SHORT SCREENS (max-height: 500px)
+   Maximize usable content space instead of consuming 147px with fixed chrome!
+   ============================================================================ */
+@media (max-width: 900px) and (max-height: 500px) {
+    body.interface-pos .topbar,
+    body.interface-erp .topbar,
+    .topbar {
+        position: relative !important;
+        top: auto !important;
+    }
+    body.interface-erp #app-sidebar.sidebar {
+        height: 48px !important;
+        padding: 2px 4px !important;
+    }
+    #app-sidebar .nav-btn {
+        height: 42px !important;
+        flex-direction: row !important;
+        gap: 5px !important;
+        padding: 4px 8px !important;
+    }
+    #app-sidebar .nav-btn-left {
+        flex-direction: row !important;
+        gap: 5px !important;
+    }
+    #app-sidebar .nav-btn svg {
+        width: 15px !important;
+        height: 15px !important;
+    }
+    #app-sidebar .nav-label {
+        font-size: 11px !important;
+    }
+    body.interface-erp .view-pane,
+    body.interface-pos .view-pane {
+        padding-bottom: 62px !important;
+    }
+}
+
+/* ============================================================================
+   6. SMALL PHONES (<= 480px)
    ============================================================================ */
 @media (max-width: 480px) {
     /* Checkout 3-button row: Preview + PDF on row 1, full-width WhatsApp/Primary CTA */
@@ -644,5 +718,11 @@ html, body {
     .dmart-search-bar .btn-dark {
         flex: 1 1 100% !important;
         justify-content: center !important;
+    }
+    /* Hide Windows desktop hardware utilities from cramped mobile topbar (still in Quick Find) */
+    .topbar-actions button[onclick*="openSystemSetupWizard"],
+    .topbar-actions button[onclick*="openHardwareDiagnosticsModal"],
+    .topbar-actions button[onclick*="openSyncTroubleshooter"] {
+        display: none !important;
     }
 }
