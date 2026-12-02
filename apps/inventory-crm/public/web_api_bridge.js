@@ -283,4 +283,95 @@
             return { ok: true, message: "Online Vercel edition updates automatically on deploy." };
         },
     });
+
+    // ========================================================================
+    // AGM v9.0 — MOBILE POS 2-TAB SWITCHER (Catalog & Scan | Cart & Pay)
+    // Activates cleanly on Billing Counter POS (body.interface-pos) for phones.
+    // ========================================================================
+    function initMobilePosSwitcher() {
+        if (!document.body || !document.body.classList.contains("interface-pos")) return;
+        const posSplit = document.querySelector('.workspace [style*="grid-template-columns:1.35fr 0.65fr"], .workspace [style*="grid-template-columns: 1.35fr 0.65fr"]');
+        if (!posSplit || posSplit.children.length < 2) return;
+
+        posSplit.children[0].classList.add("pos-col-catalog");
+        posSplit.children[1].classList.add("pos-col-checkout");
+
+        if (!document.getElementById("agm-mob-pos-tabs")) {
+            const tabBar = document.createElement("div");
+            tabBar.id = "agm-mob-pos-tabs";
+            tabBar.className = "agm-mob-pos-tabs";
+            tabBar.innerHTML = `
+                <button type="button" class="agm-mob-pos-tab active" id="mob-tab-catalog" onclick="window.__setMobPosTab('catalog')">
+                    <span>Catalog &amp; Scan</span>
+                </button>
+                <button type="button" class="agm-mob-pos-tab" id="mob-tab-checkout" onclick="window.__setMobPosTab('checkout')">
+                    <span>Cart &amp; Pay</span>
+                    <span class="agm-mob-pos-badge" id="mob-pos-cart-count">0</span>
+                </button>
+            `;
+            posSplit.parentNode.insertBefore(tabBar, posSplit);
+        }
+
+        if (!document.getElementById("agm-mob-pos-fab")) {
+            const fab = document.createElement("div");
+            fab.id = "agm-mob-pos-fab";
+            fab.className = "agm-mob-pos-fab";
+            fab.style.display = "none";
+            fab.onclick = () => window.__setMobPosTab("checkout");
+            fab.innerHTML = `
+                <span id="mob-fab-summary">0 items • ₹0</span>
+                <span>Checkout →</span>
+            `;
+            document.body.appendChild(fab);
+        }
+
+        window.__setMobPosTab = function (mode) {
+            const isCheckout = mode === "checkout";
+            document.body.classList.toggle("mob-pos-mode-catalog", !isCheckout);
+            document.body.classList.toggle("mob-pos-mode-checkout", isCheckout);
+            const tCat = document.getElementById("mob-tab-catalog");
+            const tChk = document.getElementById("mob-tab-checkout");
+            if (tCat) tCat.classList.toggle("active", !isCheckout);
+            if (tChk) tChk.classList.toggle("active", isCheckout);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.__setMobPosTab("catalog");
+
+        // Sync badge & floating summary bar with live cart state
+        function syncMobCartBadge() {
+            const cart = (window.STATE && Array.isArray(window.STATE.cart)) ? window.STATE.cart : [];
+            const qty = cart.reduce((s, it) => s + Number(it.qty || 1), 0);
+            const totalEl = document.getElementById("pos-grand-total") || document.getElementById("cart-grand-total");
+            const totalTxt = totalEl ? totalEl.textContent : "₹0";
+            const badge = document.getElementById("mob-pos-cart-count");
+            if (badge) badge.textContent = String(qty);
+            const sum = document.getElementById("mob-fab-summary");
+            if (sum) sum.textContent = `${qty} item${qty === 1 ? "" : "s"} • ${totalTxt}`;
+            const fab = document.getElementById("agm-mob-pos-fab");
+            if (fab) {
+                if (qty > 0 && window.innerWidth <= 780 && !document.body.classList.contains("mob-pos-mode-checkout")) {
+                    fab.style.removeProperty("display");
+                } else {
+                    fab.style.setProperty("display", "none", "important");
+                }
+            }
+        }
+
+        const origRecalc = typeof window.recalcCart === "function" ? window.recalcCart : null;
+        if (origRecalc) {
+            window.recalcCart = function () {
+                const r = origRecalc.apply(this, arguments);
+                syncMobCartBadge();
+                return r;
+            };
+        }
+        setInterval(syncMobCartBadge, 1200);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initMobilePosSwitcher);
+    } else {
+        setTimeout(initMobilePosSwitcher, 50);
+    }
 })();

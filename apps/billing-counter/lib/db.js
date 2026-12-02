@@ -685,13 +685,62 @@ async function syncPrimaryToSecondary() {
                 }
             }
         }
+        // Mirror remaining 12 enterprise tables (Finance, Staff, Payables, Vault, Retail Ops, Audit)
+        const extraTables = [
+            "suppliers",
+            "purchase_bills",
+            "sales_returns",
+            "credit_notes",
+            "cash_shifts",
+            "alterations",
+            "stock_ledger",
+            "staff_members",
+            "staff_attendance",
+            "shop_expenses",
+            "business_files",
+            "audit_logs",
+        ];
+        const extraCounts = {};
+        for (const tbl of extraTables) {
+            try {
+                const [pColsRes, sColsRes] = await Promise.all([
+                    p.query("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name=$1 ORDER BY ordinal_position", [tbl]),
+                    sc.query("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name=$1 ORDER BY ordinal_position", [tbl]),
+                ]);
+                const sColSet = new Set(sColsRes.rows.map((r) => r.column_name));
+                const cols = pColsRes.rows.map((r) => r.column_name).filter((c) => sColSet.has(c));
+                if (!cols.length || !cols.includes("id")) continue;
+                const srcRows = await p.query(`SELECT ${cols.map((c) => `"${c}"`).join(",")} FROM "${tbl}" ORDER BY id ASC`);
+                const colList = cols.map((c) => `"${c}"`).join(",");
+                const placeholders = cols.map((_, idx) => `$${idx + 1}`).join(",");
+                const updateCols = cols.filter((c) => c !== "id").map((c) => `"${c}"=EXCLUDED."${c}"`).join(",");
+                for (const row of srcRows.rows) {
+                    const vals = cols.map((c) => row[c]);
+                    await sc.query(
+                        `INSERT INTO "${tbl}" (${colList}) VALUES (${placeholders})
+                         ON CONFLICT (id) DO ${updateCols ? `UPDATE SET ${updateCols}` : "NOTHING"}`,
+                        vals
+                    );
+                }
+                await sc.query(
+                    `SELECT setval(pg_get_serial_sequence($1, 'id'), COALESCE((SELECT MAX(id) FROM "${tbl}"), 1), true)`,
+                    [tbl]
+                ).catch(() => {});
+                extraCounts[tbl] = srcRows.rowCount;
+            } catch (_) {
+                extraCounts[tbl] = -1;
+            }
+        }
+
         await sc.query("COMMIT");
         return {
             ok: true,
+            tables_synced: 6 + Object.keys(extraCounts).length,
             synced: {
                 garments: garments.rowCount,
                 customers: customers.rowCount,
                 bills: bills.rowCount,
+                ...extraCounts,
             },
         };
     } catch (err) {
@@ -700,6 +749,43 @@ async function syncPrimaryToSecondary() {
     } finally {
         sc.release();
     }
+}
+
+/**
+ * Live 18-Table Parity Verifier between Primary (Neon) and Secondary (Supabase).
+ */
+async function verifyDualDbParity() {
+    const p = getPrimaryPool();
+    const s = getSecondaryPool();
+    if (!p || !s) {
+        return { ok: false, error: "Both PRIMARY_DATABASE_URL and SECONDARY_DATABASE_URL must be configured." };
+    }
+    await Promise.all([ensureSchema(p), ensureSchema(s)]);
+    const tables = [
+        "store_settings", "automation_settings", "garments", "customers", "bills", "bill_items",
+        "stock_ledger", "suppliers", "purchase_bills", "sales_returns", "credit_notes",
+        "cash_shifts", "alterations", "staff_members", "staff_attendance", "shop_expenses",
+        "business_files", "audit_logs",
+    ];
+    const results = [];
+    let allMatch = true;
+    for (const tbl of tables) {
+        try {
+            const [pr, sr] = await Promise.all([
+                p.query(`SELECT COUNT(*)::int AS n FROM "${tbl}"`),
+                s.query(`SELECT COUNT(*)::int AS n FROM "${tbl}"`),
+            ]);
+            const pCount = pr.rows[0]?.n ?? 0;
+            const sCount = sr.rows[0]?.n ?? 0;
+            const match = pCount === sCount;
+            if (!match) allMatch = false;
+            results.push({ table: tbl, primary: pCount, secondary: sCount, diff: pCount - sCount, match });
+        } catch (e) {
+            allMatch = false;
+            results.push({ table: tbl, primary: -1, secondary: -1, diff: 0, match: false, error: e.message });
+        }
+    }
+    return { ok: true, inSync: allMatch, tableCount: results.length, tables: results };
 }
 
 /**
@@ -741,5 +827,6 @@ module.exports = {
     runDualWrite,
     getDualDbStatus,
     syncPrimaryToSecondary,
+    verifyDualDbParity,
     archiveExcessToSecondary,
 };

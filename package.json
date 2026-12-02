@@ -13,7 +13,9 @@
     "migrate:status": "node database/migrate.js --status",
     "prepare:windows": "node scripts/prepare-windows-web.js",
     "sync:backend": "node scripts/sync-shared-backend.js",
-    "verify": "node scripts/verify-production.js"
+    "verify": "node scripts/verify-production.js",
+    "sync:apps": "node scripts/sync-monorepo.js",
+    "verify:all": "node scripts/sync-monorepo.js && npm run migrate:status"
   },
   "dependencies": {
     "@neon/config": "^1.14.7",

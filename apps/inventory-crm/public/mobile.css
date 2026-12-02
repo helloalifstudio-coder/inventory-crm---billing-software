@@ -1,0 +1,453 @@
+/* ============================================================================
+   AGM SHOWROOM SUITE v9.0 — MASTER MOBILE-FIRST RESPONSIVE ENGINE
+   Shared cleanly across Online Inventory CRM & Online Billing Counter POS.
+   Desktop (>= 1041px) stays 100% untouched. Phones (360-780px) & Tablets (781-1040px)
+   get native app-grade touch UX, zero horizontal overflow, and full feature access.
+   ============================================================================ */
+
+html, body {
+    max-width: 100vw;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-x: none;
+}
+
+.app-shell, .workspace, .main-area, .view-pane, .panel, .card, .modal-box {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Mobile POS Switcher & Floating Cart Bar — hidden on Desktop */
+.agm-mob-pos-tabs,
+.agm-mob-pos-fab {
+    display: none !important;
+}
+
+/* ============================================================================
+   1. TABLET RAIL (781px - 1040px)
+   ============================================================================ */
+@media (max-width: 1040px) and (min-width: 781px) {
+    #app-sidebar.sidebar {
+        width: 68px !important;
+        min-width: 68px !important;
+        max-width: 68px !important;
+        overflow: hidden !important;
+    }
+    .sidebar-resizer { display: none !important; }
+    #app-sidebar .nav-label,
+    #app-sidebar .shortcut-tag,
+    #app-sidebar .db-text,
+    #app-sidebar .btn-backup-label,
+    #app-sidebar .sidebar-section-label,
+    #app-sidebar .sidebar-brand-box span {
+        display: none !important;
+    }
+    #app-sidebar .nav-btn {
+        justify-content: center !important;
+        padding: 11px 6px !important;
+    }
+    #app-sidebar .nav-btn-left {
+        justify-content: center !important;
+        gap: 0 !important;
+    }
+}
+
+/* ============================================================================
+   2. TABLET & MOBILE UNLOCK (<= 960px)
+   Kills ALL fixed 100vh viewport locks, inline multi-col splits, and fixed widths.
+   ============================================================================ */
+@media (max-width: 960px) {
+    html, body, body.interface-erp, body.interface-pos,
+    .app-shell, .workspace, .view-pane {
+        height: auto !important;
+        min-height: 100dvh;
+        max-height: none !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+    }
+
+    /* Override EVERY inline calc(100vh - ...) height lock across CRM & POS */
+    [style*="100vh"] {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    /* Override EVERY inline fixed pixel width >= 300px on cards/modals/panels */
+    .modal-box[style*="width:"],
+    .card[style*="width:"],
+    .panel[style*="width:"],
+    .workspace [style*="width:980px"],
+    .workspace [style*="width:920px"],
+    .workspace [style*="width:840px"],
+    .workspace [style*="width:820px"],
+    .workspace [style*="width:760px"],
+    .workspace [style*="width:740px"],
+    .workspace [style*="width:680px"],
+    .workspace [style*="width:580px"],
+    .workspace [style*="width:560px"],
+    .workspace [style*="width:500px"],
+    .workspace [style*="width:430px"],
+    .workspace [style*="width:420px"] {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    /* Collapse ALL inline split-pane grid-template-columns cleanly to 1fr */
+    #view-dashboard [style*="grid-template-columns"],
+    #view-customers [style*="grid-template-columns"],
+    #view-finance [style*="grid-template-columns"],
+    #view-vault [style*="grid-template-columns"],
+    #view-matrix [style*="grid-template-columns"],
+    #view-settings [style*="grid-template-columns"],
+    .modal-box [style*="grid-template-columns"],
+    .workspace [style*="grid-template-columns:1.35fr 0.65fr"],
+    .workspace [style*="grid-template-columns: 1.35fr 0.65fr"] {
+        grid-template-columns: 1fr !important;
+        height: auto !important;
+    }
+
+    /* Keep compact 2-column form pairs tidy on tablets (781-960px) */
+    @media (min-width: 521px) {
+        #view-finance .card [style*="grid-template-columns:1fr 1fr"],
+        .modal-box [style*="grid-template-columns:1fr 1fr"] {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    /* Every table container gets smooth horizontal touch-scrolling */
+    .card, .panel, .table-wrap, .table-scroll {
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    table th, table td {
+        white-space: nowrap;
+        padding: 8px 10px !important;
+        font-size: 13px !important;
+    }
+
+    /* Charts scale fluidly */
+    canvas {
+        max-width: 100% !important;
+    }
+    #chart-sales-forecast, #chart-profit-vs-expenses {
+        min-height: 220px !important;
+        max-height: 280px !important;
+    }
+}
+
+/* ============================================================================
+   3. MOBILE PHONE NATIVE APP LAYOUT (<= 780px)
+   ============================================================================ */
+@media (max-width: 780px) {
+    .app-shell {
+        display: block !important;
+        width: 100vw !important;
+    }
+    .sidebar-resizer { display: none !important; }
+
+    /* ---- CRM: NATIVE STICKY BOTTOM TAB BAR ---- */
+    #app-sidebar.sidebar {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        top: auto !important;
+        width: 100vw !important;
+        min-width: 100vw !important;
+        max-width: 100vw !important;
+        height: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+        padding: 4px 4px env(safe-area-inset-bottom, 4px) 4px !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        z-index: 980 !important;
+        border-right: none !important;
+        border-top: 1px solid rgba(148, 163, 184, 0.28) !important;
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.30) !important;
+        background: #0A0A0A !important;
+    }
+    #app-sidebar .sidebar-top-drag,
+    #app-sidebar .sidebar-footer,
+    #app-sidebar .shortcut-tag,
+    #app-sidebar .sidebar-section-label {
+        display: none !important;
+    }
+    #app-sidebar .sidebar-nav {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        height: 100% !important;
+        padding: 0 4px !important;
+        gap: 2px !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    #app-sidebar .sidebar-nav::-webkit-scrollbar { display: none; }
+    #app-sidebar .nav-btn {
+        flex: 1 0 56px !important;
+        min-width: 54px !important;
+        height: 54px !important;
+        padding: 4px 4px !important;
+        margin: 0 !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 2px !important;
+        border-radius: 10px !important;
+        position: relative !important;
+    }
+    #app-sidebar .nav-btn-left {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+    }
+    #app-sidebar .nav-btn svg {
+        width: 19px !important;
+        height: 19px !important;
+        flex-shrink: 0 !important;
+    }
+    #app-sidebar .nav-label {
+        display: block !important;
+        font-size: 9.5px !important;
+        font-weight: 700 !important;
+        line-height: 1.05 !important;
+        max-width: 62px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        text-align: center !important;
+    }
+    #nav-pending-exp-badge {
+        position: absolute !important;
+        top: 2px !important;
+        right: 5px !important;
+        font-size: 9px !important;
+        padding: 1px 4px !important;
+        min-width: 15px !important;
+        line-height: 1.2 !important;
+    }
+
+    /* ---- WORKSPACE & TOPBAR ---- */
+    .workspace {
+        width: 100vw !important;
+        margin-left: 0 !important;
+    }
+    body.interface-erp .workspace {
+        padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    body.interface-pos .workspace {
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .topbar {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 900 !important;
+        flex-wrap: wrap !important;
+        height: auto !important;
+        min-height: 48px !important;
+        padding: 8px 10px !important;
+        gap: 6px !important;
+    }
+    .topbar-app-brand {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+    .topbar-title {
+        font-size: 1rem !important;
+    }
+    .topbar-actions {
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch !important;
+        gap: 6px !important;
+        padding-bottom: 2px !important;
+    }
+    .topbar-actions::-webkit-scrollbar { display: none; }
+    .pos-cmd-btn {
+        flex: 0 0 auto !important;
+        min-height: 36px !important;
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+    }
+    .kbd-pill { display: none !important; }
+
+    .view-pane {
+        padding: 10px !important;
+    }
+
+    /* ---- KPI CARDS & SUB-TABS ---- */
+    .kpi-grid, .kpi-strip, .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .kpi-val, .kpi-value, .stat-value {
+        font-size: clamp(1rem, 4.4vw, 1.35rem) !important;
+    }
+    .kpi-sub { font-size: 11px !important; }
+
+    .settings-tabs, .fin-tabs, [role="tablist"] {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none;
+        gap: 6px !important;
+        padding-bottom: 4px !important;
+    }
+    .settings-tabs::-webkit-scrollbar { display: none; }
+    .settings-tab {
+        flex: 0 0 auto !important;
+        min-height: 38px !important;
+        white-space: nowrap !important;
+    }
+
+    /* ---- STAFF SMART CALENDAR CELLS ---- */
+    #staff-cal-grid {
+        gap: 3px !important;
+    }
+    #staff-cal-grid > div,
+    #staff-cal-grid button {
+        min-height: 44px !important;
+        padding: 4px 2px !important;
+        font-size: 11px !important;
+    }
+
+    /* ---- BILLING COUNTER POS: 2-TAB MOBILE SWITCHER + FLOATING CART BAR ---- */
+    .agm-mob-pos-tabs {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 880 !important;
+        background: #F8FAFC !important;
+        padding: 8px 10px !important;
+        border-bottom: 1px solid #E2E8F0 !important;
+    }
+    .agm-mob-pos-tab {
+        height: 42px !important;
+        border-radius: 10px !important;
+        border: 1px solid #CBD5E1 !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        font-weight: 700 !important;
+        font-size: 13px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        cursor: pointer;
+    }
+    .agm-mob-pos-tab.active {
+        background: #0F172A !important;
+        color: #FFFFFF !important;
+        border-color: #0F172A !important;
+    }
+    .agm-mob-pos-badge {
+        background: #EF4444;
+        color: #FFFFFF;
+        border-radius: 999px;
+        padding: 1px 7px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    /* Hide inactive POS pane on mobile when switcher is active */
+    body.mob-pos-mode-catalog .pos-col-checkout { display: none !important; }
+    body.mob-pos-mode-checkout .pos-col-catalog { display: none !important; }
+
+    /* Sticky Floating Bottom Checkout Bar (shown in Catalog mode when cart > 0) */
+    .agm-mob-pos-fab {
+        display: flex !important;
+        position: fixed !important;
+        left: 10px !important;
+        right: 10px !important;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        z-index: 970 !important;
+        background: #0F172A !important;
+        color: #FFFFFF !important;
+        border-radius: 14px !important;
+        padding: 12px 16px !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35) !important;
+        font-weight: 700 !important;
+        font-size: 14px !important;
+        cursor: pointer;
+    }
+    body.mob-pos-mode-checkout .agm-mob-pos-fab { display: none !important; }
+
+    /* POS Product Grid: crisp 2-col touch cards */
+    #pos-product-grid, .pos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    /* ---- iOS SAFARI ANTI-ZOOM & TOUCH TARGETS ---- */
+    input, select, textarea {
+        font-size: 16px !important;
+        min-height: 42px;
+    }
+    .btn {
+        min-height: 42px;
+        white-space: nowrap;
+    }
+
+    /* ---- NATIVE BOTTOM-SHEET MODALS ---- */
+    .modal-bg {
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0 !important;
+    }
+    .modal-box {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        max-height: 90dvh !important;
+        margin: 0 !important;
+        border-radius: 18px 18px 0 0 !important;
+        padding: 16px 14px calc(20px + env(safe-area-inset-bottom, 0px)) 14px !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* ============================================================================
+   4. SMALL PHONES (<= 480px)
+   ============================================================================ */
+@media (max-width: 480px) {
+    .form-grid-2, .form-grid-3, .grid-2, .grid-3,
+    #view-finance .card [style*="grid-template-columns"],
+    .modal-box [style*="grid-template-columns"],
+    #pos-split-row {
+        grid-template-columns: 1fr !important;
+    }
+    /* POS 3-button checkout row: full-width primary Complete Bill CTA */
+    .workspace [style*="grid-template-columns:1fr 1fr 1.15fr"] {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+    }
+    .workspace [style*="grid-template-columns:1fr 1fr 1.15fr"] > :last-child {
+        grid-column: 1 / -1 !important;
+        min-height: 48px !important;
+        font-size: 15px !important;
+    }
+    .pin-card {
+        width: min(94vw, 360px) !important;
+        padding: 20px 16px !important;
+    }
+}

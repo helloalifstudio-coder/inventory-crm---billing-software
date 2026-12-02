@@ -17,15 +17,19 @@
       "headers": [
         { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, proxy-revalidate" }
       ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
     }
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/assets/(.*)", "destination": "/public/assets/$1" },
     { "source": "/vendor/(.*)", "destination": "/public/vendor/$1" },
-    { "source": "/manifest.json", "destination": "/public/manifest.json" },
-    { "source": "/sw.js", "destination": "/public/sw.js" },
-    { "source": "/app.js", "destination": "/public/app.js" },
+    { "source": "/([^/]+\\.(?:js|css|ico|png|svg|json|woff2|ttf|webp))", "destination": "/public/$1" },
     { "source": "/pos", "destination": "/public/index.html" },
     { "source": "/(.*)", "destination": "/public/index.html" }
   ]

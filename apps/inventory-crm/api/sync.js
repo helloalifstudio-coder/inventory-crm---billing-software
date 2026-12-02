@@ -1,5 +1,5 @@
 const { requireAuth, parseBody, safeEqual } = require("../lib/auth");
-const { queryRead, runDualWrite } = require("../lib/db");
+const { queryRead, runDualWrite, syncPrimaryToSecondary, verifyDualDbParity } = require("../lib/db");
 
 /**
  * Bi-Directional Offline Native Desktop <-> Vercel Dual-DB Sync API (/api/sync)
@@ -20,6 +20,10 @@ module.exports = async function handler(req, res) {
 
     try {
         if (req.method === "GET") {
+            if (String(req.query.action || "") === "verify") {
+                const parity = await verifyDualDbParity();
+                return res.status(200).json(parity);
+            }
             const since = String(req.query.since || "1970-01-01T00:00:00.000Z");
             const [garments, customers, bills, settings] = await Promise.all([
                 queryRead("SELECT * FROM garments WHERE updated_at >= $1::timestamp ORDER BY updated_at ASC LIMIT 500", [since]),
@@ -41,6 +45,11 @@ module.exports = async function handler(req, res) {
 
         if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method Not Allowed" });
         const body = parseBody(req);
+        if (String(req.query.action || body.action || "") === "syncAll") {
+            const syncRes = await syncPrimaryToSecondary();
+            const parity = await verifyDualDbParity();
+            return res.status(200).json({ ...syncRes, parity });
+        }
         const ops = Array.isArray(body.outbox) ? body.outbox : [];
         const deviceId = String(body.device_id || "windows-native").slice(0, 80);
 
