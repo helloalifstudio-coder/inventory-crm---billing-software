@@ -1,18 +1,24 @@
 {
-  "name": "Billing Counter",
+  "name": "Billing Counter POS",
   "short_name": "Billing Counter",
   "description": "Counter POS Billing, Thermal Receipt & Instant WhatsApp Dispatch — Powered by Alif Growth Media",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#0A0A0A",
-  "theme_color": "#FFFFFF",
+  "theme_color": "#0A0A0A",
   "icons": [
     {
-      "src": "/assets/pos_icon.png",
+      "src": "/assets/pos_icon.png?v=8.8",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pos_icon.png?v=8.8",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
