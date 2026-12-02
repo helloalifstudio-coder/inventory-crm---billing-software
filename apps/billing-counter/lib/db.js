@@ -689,7 +689,9 @@ async function syncPrimaryToSecondary() {
         const extraTables = [
             "suppliers",
             "purchase_bills",
-            "sales_returns",
+            "supplier_payments",
+            "returns",
+            "return_items",
             "credit_notes",
             "cash_shifts",
             "alterations",
@@ -763,9 +765,9 @@ async function verifyDualDbParity() {
     await Promise.all([ensureSchema(p), ensureSchema(s)]);
     const tables = [
         "store_settings", "automation_settings", "garments", "customers", "bills", "bill_items",
-        "stock_ledger", "suppliers", "purchase_bills", "sales_returns", "credit_notes",
-        "cash_shifts", "alterations", "staff_members", "staff_attendance", "shop_expenses",
-        "business_files", "audit_logs",
+        "stock_ledger", "suppliers", "purchase_bills", "supplier_payments", "returns", "return_items",
+        "credit_notes", "cash_shifts", "alterations", "staff_members", "staff_attendance",
+        "shop_expenses", "business_files", "audit_logs",
     ];
     const results = [];
     let allMatch = true;
