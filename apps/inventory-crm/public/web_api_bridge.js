@@ -285,16 +285,20 @@
     });
 
     // ========================================================================
-    // AGM v9.0 — MOBILE POS 2-TAB SWITCHER (Catalog & Scan | Cart & Pay)
-    // Activates cleanly on Billing Counter POS (body.interface-pos) for phones.
+    // AGM v9.1 — MOBILE POS 2-TAB SWITCHER (Bill Items | Customer & Pay)
+    // Targets the actual .dmart-pos-layout (.dmart-left-col + .dmart-right-dock)
     // ========================================================================
     function initMobilePosSwitcher() {
         if (!document.body || !document.body.classList.contains("interface-pos")) return;
-        const posSplit = document.querySelector('.workspace [style*="grid-template-columns:1.35fr 0.65fr"], .workspace [style*="grid-template-columns: 1.35fr 0.65fr"]');
+        const posSplit =
+            document.querySelector(".dmart-pos-layout") ||
+            document.querySelector('.workspace [style*="grid-template-columns:1.35fr 0.65fr"]');
         if (!posSplit || posSplit.children.length < 2) return;
 
-        posSplit.children[0].classList.add("pos-col-catalog");
-        posSplit.children[1].classList.add("pos-col-checkout");
+        const leftCol = posSplit.querySelector(".dmart-left-col") || posSplit.children[0];
+        const rightDock = posSplit.querySelector(".dmart-right-dock") || posSplit.children[1];
+        leftCol.classList.add("pos-col-catalog");
+        rightDock.classList.add("pos-col-checkout");
 
         if (!document.getElementById("agm-mob-pos-tabs")) {
             const tabBar = document.createElement("div");
@@ -302,10 +306,10 @@
             tabBar.className = "agm-mob-pos-tabs";
             tabBar.innerHTML = `
                 <button type="button" class="agm-mob-pos-tab active" id="mob-tab-catalog" onclick="window.__setMobPosTab('catalog')">
-                    <span>Catalog &amp; Scan</span>
+                    <span>Scan &amp; Bill Items</span>
                 </button>
                 <button type="button" class="agm-mob-pos-tab" id="mob-tab-checkout" onclick="window.__setMobPosTab('checkout')">
-                    <span>Cart &amp; Pay</span>
+                    <span>Customer &amp; Pay</span>
                     <span class="agm-mob-pos-badge" id="mob-pos-cart-count">0</span>
                 </button>
             `;
@@ -316,11 +320,11 @@
             const fab = document.createElement("div");
             fab.id = "agm-mob-pos-fab";
             fab.className = "agm-mob-pos-fab";
-            fab.style.display = "none";
+            fab.style.setProperty("display", "none", "important");
             fab.onclick = () => window.__setMobPosTab("checkout");
             fab.innerHTML = `
                 <span id="mob-fab-summary">0 items • ₹0</span>
-                <span>Checkout →</span>
+                <span>Customer &amp; Pay →</span>
             `;
             document.body.appendChild(fab);
         }
@@ -342,7 +346,7 @@
         function syncMobCartBadge() {
             const cart = (window.STATE && Array.isArray(window.STATE.cart)) ? window.STATE.cart : [];
             const qty = cart.reduce((s, it) => s + Number(it.qty || 1), 0);
-            const totalEl = document.getElementById("pos-grand-total") || document.getElementById("cart-grand-total");
+            const totalEl = document.getElementById("lbl-grand") || document.getElementById("pos-grand-total");
             const totalTxt = totalEl ? totalEl.textContent : "₹0";
             const badge = document.getElementById("mob-pos-cart-count");
             if (badge) badge.textContent = String(qty);
@@ -366,7 +370,7 @@
                 return r;
             };
         }
-        setInterval(syncMobCartBadge, 1200);
+        setInterval(syncMobCartBadge, 1000);
     }
 
     if (document.readyState === "loading") {

@@ -1,6 +1,6 @@
 // AGM Showroom Suite v9.0 — Network-First Service Worker
 // Always fetches fresh HTML/JS/CSS on deploy; falls back to cache only when offline.
-const CACHE_NAME = "agm-showroom-v9";
+const CACHE_NAME = "agm-showroom-v9-1";
 const SHELL_ASSETS = [
     "/",
     "/index.html",

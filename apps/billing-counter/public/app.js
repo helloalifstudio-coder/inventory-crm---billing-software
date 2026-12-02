@@ -2582,7 +2582,7 @@ window.addEventListener("DOMContentLoaded", async () => {
                 if (window.APP_INTERFACE === "pos" || mode === "billing") switchView("view-billing");
                 else switchView("view-dashboard");
                 if (syncLabel) syncLabel.textContent = "Ready";
-                if (!localStorage.getItem("agm_setup_wizard_completed_v25")) {
+                if (window.agmDesktop && !localStorage.getItem("agm_setup_wizard_completed_v25")) {
                     setTimeout(() => { openSystemSetupWizard(); }, 700);
                 }
             } else {

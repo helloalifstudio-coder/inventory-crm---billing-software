@@ -1,8 +1,8 @@
 /* ============================================================================
-   AGM SHOWROOM SUITE v9.0 — MASTER MOBILE-FIRST RESPONSIVE ENGINE
+   AGM SHOWROOM SUITE v9.1 — ZERO-OVERFLOW MOBILE-FIRST RESPONSIVE ENGINE
    Shared cleanly across Online Inventory CRM & Online Billing Counter POS.
    Desktop (>= 1041px) stays 100% untouched. Phones (360-780px) & Tablets (781-1040px)
-   get native app-grade touch UX, zero horizontal overflow, and full feature access.
+   get native app-grade touch UX with strict ZERO horizontal overflow.
    ============================================================================ */
 
 html, body {
@@ -12,9 +12,16 @@ html, body {
     overscroll-behavior-x: none;
 }
 
-.app-shell, .workspace, .main-area, .view-pane, .panel, .card, .modal-box {
+.app-shell, .workspace, .main-area, .content-area, .view-pane, .panel, .card, .modal-box,
+.dmart-pos-layout, .dmart-left-col, .dmart-right-dock, .customers-split {
     min-width: 0;
     box-sizing: border-box;
+}
+
+.table-wrap, .table-scroll, .card > table {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 /* Mobile POS Switcher & Floating Cart Bar — hidden on Desktop */
@@ -24,7 +31,15 @@ html, body {
 }
 
 /* ============================================================================
-   1. TABLET RAIL (781px - 1040px)
+   1. COMPACT LAPTOP (1041px - 1360px)
+   ============================================================================ */
+@media (max-width: 1360px) and (min-width: 1041px) {
+    #app-sidebar.sidebar { width: 205px !important; }
+    .dmart-pos-layout { grid-template-columns: 1fr 340px !important; }
+}
+
+/* ============================================================================
+   2. TABLET ICON RAIL (781px - 1040px)
    ============================================================================ */
 @media (max-width: 1040px) and (min-width: 781px) {
     #app-sidebar.sidebar {
@@ -53,27 +68,72 @@ html, body {
 }
 
 /* ============================================================================
-   2. TABLET & MOBILE UNLOCK (<= 960px)
-   Kills ALL fixed 100vh viewport locks, inline multi-col splits, and fixed widths.
+   3. TABLET & MOBILE UNLOCK (<= 1040px)
+   Uses minmax(0, 1fr) + child min-width: 0 so wide tables NEVER stretch grids.
    ============================================================================ */
-@media (max-width: 960px) {
+@media (max-width: 1040px) {
     html, body, body.interface-erp, body.interface-pos,
-    .app-shell, .workspace, .view-pane {
+    .app-shell, .workspace, .content-area, .view-pane {
         height: auto !important;
         min-height: 100dvh;
         max-height: none !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
+        width: 100% !important;
+        max-width: 100vw !important;
     }
 
-    /* Override EVERY inline calc(100vh - ...) height lock across CRM & POS */
+    /* Unlock EVERY inline calc(100vh - ...) height lock across CRM & POS */
     [style*="100vh"] {
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
     }
 
-    /* Override EVERY inline fixed pixel width >= 300px on cards/modals/panels */
+    /* Stack CRM Customers 2-col split & Billing Counter D-Mart 2-col POS split */
+    .customers-split,
+    .dmart-pos-layout,
+    .pos-grid,
+    .dashboard-split,
+    .analytics-grid,
+    .split-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* Override EVERY inline grid-template-columns using minmax(0, 1fr) */
+    #view-dashboard [style*="grid-template-columns"],
+    #view-customers [style*="grid-template-columns"],
+    #view-finance [style*="grid-template-columns"],
+    #view-vault [style*="grid-template-columns"],
+    #view-matrix [style*="grid-template-columns"],
+    #view-settings [style*="grid-template-columns"],
+    #view-billing [style*="grid-template-columns"],
+    .modal-box [style*="grid-template-columns"],
+    #cust-detail-body [style*="grid-template-columns"] {
+        grid-template-columns: minmax(0, 1fr) !important;
+        height: auto !important;
+        max-width: 100% !important;
+    }
+
+    /* CRITICAL: prevent any grid child (e.g. a panel holding a table) from expanding the track */
+    [style*="grid-template-columns"] > *,
+    .customers-split > *,
+    .dmart-pos-layout > * {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* Prevent child spans (e.g. grid-column: span 2 in Matrix) from forcing a 2nd column */
+    .form-grid-3 [style*="grid-column"],
+    #view-matrix [style*="grid-column"],
+    .modal-box [style*="grid-column"] {
+        grid-column: 1 / -1 !important;
+    }
+
+    /* Override EVERY inline fixed pixel width across modals, inputs, selects & cards */
     .modal-box[style*="width:"],
     .card[style*="width:"],
     .panel[style*="width:"],
@@ -87,76 +147,203 @@ html, body {
     .workspace [style*="width:580px"],
     .workspace [style*="width:560px"],
     .workspace [style*="width:500px"],
+    .workspace [style*="width:480px"],
+    .workspace [style*="width:460px"],
     .workspace [style*="width:430px"],
-    .workspace [style*="width:420px"] {
+    .workspace [style*="width:420px"],
+    .cmd-palette-box, .command-palette-box {
         width: 100% !important;
         max-width: 100% !important;
     }
 
-    /* Collapse ALL inline split-pane grid-template-columns cleanly to 1fr */
-    #view-dashboard [style*="grid-template-columns"],
-    #view-customers [style*="grid-template-columns"],
-    #view-finance [style*="grid-template-columns"],
-    #view-vault [style*="grid-template-columns"],
-    #view-matrix [style*="grid-template-columns"],
-    #view-settings [style*="grid-template-columns"],
-    .modal-box [style*="grid-template-columns"],
-    .workspace [style*="grid-template-columns:1.35fr 0.65fr"],
-    .workspace [style*="grid-template-columns: 1.35fr 0.65fr"] {
-        grid-template-columns: 1fr !important;
+    /* Wrap ALL panel-header toolbars (Inventory, Customers, Vault, Finance, Settings) */
+    .panel-header,
+    #view-inventory .panel-header,
+    #view-customers .panel-header,
+    #view-vault .panel-header,
+    #view-finance .panel-header {
         height: auto !important;
+        min-height: 44px !important;
+        flex-wrap: wrap !important;
+        padding: 8px 10px !important;
+        gap: 8px !important;
+        align-items: center !important;
+        max-width: 100% !important;
+    }
+    .panel-header > div {
+        flex-wrap: wrap !important;
+        max-width: 100% !important;
+        gap: 6px !important;
+    }
+    .mono-search-wrap {
+        flex: 1 1 200px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+    #inv-query, #inv-cat, #inv-status,
+    #cust-search-input, #cust-sort-select,
+    #vault-search, #vault-cat-filter,
+    #pos-cat-select, #exp-filter-status, #cal-month-picker,
+    #wiz-printer-width, #bi-chart-type {
+        width: auto !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 135px !important;
     }
 
-    /* Every table container gets smooth horizontal touch-scrolling */
-    .card, .panel, .table-wrap, .table-scroll {
+    /* Wrap POS search bar & lookup dropdown safely inside viewport */
+    .dmart-search-bar {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        max-width: 100% !important;
+    }
+    #pos-scan {
+        flex: 1 1 100% !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+    #pos-lookup-dropdown {
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    .checkout-controls-grid,
+    .pay-mode-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .bi-slide-toolbar {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    /* Scrollable tables inside every panel/card/customer-inspector without blowing out viewport */
+    .panel, .card, .table-wrap, .table-scroll,
+    #cust-detail-body, #cust-detail-body > div {
         max-width: 100% !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch;
     }
-    table {
+    table.data-grid {
         width: 100%;
         border-collapse: collapse;
     }
-    table th, table td {
+    table.data-grid th, table.data-grid td {
         white-space: nowrap;
-        padding: 8px 10px !important;
-        font-size: 13px !important;
+        padding: 8px 9px !important;
+        font-size: 12.5px !important;
+    }
+
+    /* Wrap flex rows inside modals so buttons & labels never shoot off right edge */
+    .modal-box * {
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+    .modal-box label, .modal-box span, .modal-box div {
+        min-width: 0;
+        word-break: break-word;
+    }
+    .modal-box label[style*="inline-flex"],
+    .modal-box div[style*="padding-left:26px"] {
+        padding-left: 0 !important;
+        white-space: normal !important;
+    }
+    .modal-box div[style*="display:flex"],
+    .modal-box div[style*="display: flex"] {
+        flex-wrap: wrap !important;
+        max-width: 100% !important;
+    }
+    .modal-box button, .modal-box .btn {
+        max-width: 100% !important;
+        white-space: normal !important;
+        text-align: center !important;
     }
 
     /* Charts scale fluidly */
-    canvas {
-        max-width: 100% !important;
-    }
+    canvas { max-width: 100% !important; }
     #chart-sales-forecast, #chart-profit-vs-expenses {
         min-height: 220px !important;
         max-height: 280px !important;
     }
-    .cmd-palette-box, .command-palette-box {
-        width: 94vw !important;
-        max-width: 94vw !important;
-    }
 }
 
-/* Keep compact 2-column form pairs tidy on tablets (521px - 960px) */
-@media (min-width: 521px) and (max-width: 960px) {
+/* Keep 2-col inline sub-fields (e.g. Date+Amount) tidy ONLY on tablets (540px - 1040px) */
+@media (min-width: 540px) and (max-width: 1040px) {
     #view-finance .card [style*="grid-template-columns:1fr 1fr"],
-    .modal-box [style*="grid-template-columns:1fr 1fr"] {
+    .modal-box [style*="grid-template-columns:1fr 1fr"],
+    #cust-detail-body [style*="grid-template-columns:repeat(4,1fr)"] {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
 }
 
 /* ============================================================================
-   3. MOBILE PHONE NATIVE APP LAYOUT (<= 780px)
+   4. MOBILE PHONE NATIVE APP LAYOUT (<= 780px)
    ============================================================================ */
 @media (max-width: 780px) {
     .app-shell {
         display: block !important;
         width: 100vw !important;
+        max-width: 100vw !important;
     }
     .sidebar-resizer { display: none !important; }
 
+    /* Sticky Topbar strictly capped at 100vw; action strip scrolls horizontally inside */
+    body.interface-pos .topbar,
+    body.interface-erp .topbar,
+    .topbar {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 900 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        overflow: hidden !important;
+        flex-wrap: wrap !important;
+        height: auto !important;
+        min-height: 46px !important;
+        padding: 8px 10px !important;
+        padding-right: 10px !important;
+        gap: 6px !important;
+        -webkit-app-region: no-drag !important;
+        box-sizing: border-box !important;
+    }
+    .topbar > div:first-child,
+    .topbar-app-brand {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+    }
+    .topbar-title { font-size: 1rem !important; }
+    .topbar-actions,
+    .topbar > div:last-child:not(:first-child) {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch !important;
+        gap: 6px !important;
+        padding-bottom: 2px !important;
+        box-sizing: border-box !important;
+    }
+    .topbar-actions::-webkit-scrollbar,
+    .topbar > div:last-child::-webkit-scrollbar { display: none; }
+    .topbar-actions .btn,
+    .pos-cmd-btn {
+        flex: 0 0 auto !important;
+        min-height: 36px !important;
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+    }
+    .kbd-pill { display: none !important; }
+    body.interface-erp .erp-hamburger-btn { display: none !important; }
+
     /* ---- CRM: NATIVE STICKY BOTTOM TAB BAR ---- */
-    #app-sidebar.sidebar {
+    body.interface-erp #app-sidebar.sidebar {
         position: fixed !important;
         left: 0 !important;
         right: 0 !important;
@@ -174,6 +361,7 @@ html, body {
         border-top: 1px solid rgba(148, 163, 184, 0.28) !important;
         box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.30) !important;
         background: #0A0A0A !important;
+        display: flex !important;
     }
     #app-sidebar .sidebar-top-drag,
     #app-sidebar .sidebar-footer,
@@ -188,7 +376,7 @@ html, body {
         justify-content: space-between !important;
         width: 100% !important;
         height: 100% !important;
-        padding: 0 4px !important;
+        padding: 0 2px !important;
         gap: 2px !important;
         overflow-x: auto !important;
         overflow-y: hidden !important;
@@ -197,10 +385,10 @@ html, body {
     }
     #app-sidebar .sidebar-nav::-webkit-scrollbar { display: none; }
     #app-sidebar .nav-btn {
-        flex: 1 0 56px !important;
-        min-width: 54px !important;
+        flex: 1 0 50px !important;
+        min-width: 48px !important;
         height: 54px !important;
-        padding: 4px 4px !important;
+        padding: 4px 2px !important;
         margin: 0 !important;
         flex-direction: column !important;
         justify-content: center !important;
@@ -216,16 +404,16 @@ html, body {
         gap: 3px !important;
     }
     #app-sidebar .nav-btn svg {
-        width: 19px !important;
-        height: 19px !important;
+        width: 18px !important;
+        height: 18px !important;
         flex-shrink: 0 !important;
     }
     #app-sidebar .nav-label {
         display: block !important;
-        font-size: 9.5px !important;
+        font-size: 9px !important;
         font-weight: 700 !important;
         line-height: 1.05 !important;
-        max-width: 62px !important;
+        max-width: 56px !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
@@ -234,76 +422,62 @@ html, body {
     #nav-pending-exp-badge {
         position: absolute !important;
         top: 2px !important;
-        right: 5px !important;
+        right: 4px !important;
         font-size: 9px !important;
         padding: 1px 4px !important;
         min-width: 15px !important;
         line-height: 1.2 !important;
     }
 
-    /* ---- WORKSPACE & TOPBAR ---- */
-    .workspace {
+    /* Workspace bottom clearance */
+    .workspace, .content-area {
         width: 100vw !important;
+        max-width: 100vw !important;
         margin-left: 0 !important;
     }
-    body.interface-erp .workspace {
-        padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    body.interface-erp .view-pane,
+    body.interface-pos .view-pane {
+        padding: 10px 10px calc(86px + env(safe-area-inset-bottom, 0px)) 10px !important;
     }
-    body.interface-pos .workspace {
-        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
-    }
-    .topbar {
-        position: sticky !important;
-        top: 0 !important;
-        z-index: 900 !important;
+
+    /* Hide desktop keyboard-shortcut bar on POS phones, keep printer pill */
+    .dmart-fkey-bar {
         flex-wrap: wrap !important;
-        height: auto !important;
-        min-height: 48px !important;
+        gap: 6px !important;
         padding: 8px 10px !important;
-        gap: 6px !important;
+        margin-top: 8px !important;
     }
-    .topbar-app-brand {
-        display: flex !important;
-        align-items: center !important;
-        gap: 8px !important;
-    }
-    .topbar-title {
-        font-size: 1rem !important;
-    }
-    .topbar-actions {
-        width: 100% !important;
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch !important;
-        gap: 6px !important;
-        padding-bottom: 2px !important;
-    }
-    .topbar-actions::-webkit-scrollbar { display: none; }
-    .pos-cmd-btn {
-        flex: 0 0 auto !important;
-        min-height: 36px !important;
-        padding: 6px 10px !important;
-        font-size: 12px !important;
-        white-space: nowrap !important;
-    }
-    .kbd-pill { display: none !important; }
+    .dmart-fkeys { display: none !important; }
 
-    .view-pane {
-        padding: 10px !important;
-    }
-
-    /* ---- KPI CARDS & SUB-TABS ---- */
+    /* KPI Strip: crisp 2-col mobile cards that NEVER overflow */
     .kpi-grid, .kpi-strip, .stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px !important;
     }
-    .kpi-val, .kpi-value, .stat-value {
-        font-size: clamp(1rem, 4.4vw, 1.35rem) !important;
+    .kpi-card {
+        padding: 10px 10px !important;
+        gap: 6px !important;
+        min-width: 0 !important;
+        word-break: break-word !important;
     }
-    .kpi-sub { font-size: 11px !important; }
+    .kpi-icon-tile {
+        width: 32px !important;
+        height: 32px !important;
+        flex-shrink: 0 !important;
+    }
+    .kpi-label { font-size: 0.7rem !important; }
+    .kpi-val, .kpi-value, .stat-value {
+        font-size: clamp(0.95rem, 4.2vw, 1.28rem) !important;
+        word-break: break-word !important;
+    }
+    .kpi-sub { font-size: 0.72rem !important; line-height: 1.25 !important; }
 
+    /* Form grids */
+    .form-grid-3, .form-grid-2, .grid-2, .grid-3 {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    /* Horizontal scrollable Settings & Finance Sub-tabs */
     .settings-tabs, .fin-tabs, [role="tablist"] {
         display: flex !important;
         flex-wrap: nowrap !important;
@@ -312,6 +486,7 @@ html, body {
         scrollbar-width: none;
         gap: 6px !important;
         padding-bottom: 4px !important;
+        max-width: 100% !important;
     }
     .settings-tabs::-webkit-scrollbar { display: none; }
     .settings-tab {
@@ -320,15 +495,21 @@ html, body {
         white-space: nowrap !important;
     }
 
-    /* ---- STAFF SMART CALENDAR CELLS ---- */
-    #staff-cal-grid {
+    /* Staff Smart Calendar: fit 7 columns cleanly on 375px & wrap 5-stat bar to 3 cols */
+    #staff-calendar-host [style*="repeat(5,1fr)"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+    }
+    #staff-calendar-host [style*="repeat(7,1fr)"] {
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
         gap: 3px !important;
     }
-    #staff-cal-grid > div,
-    #staff-cal-grid button {
-        min-height: 44px !important;
-        padding: 4px 2px !important;
-        font-size: 11px !important;
+    #staff-calendar-host [style*="repeat(7,1fr)"] > * {
+        min-width: 0 !important;
+        min-height: 40px !important;
+        padding: 3px 1px !important;
+        font-size: 10.5px !important;
+        overflow: hidden !important;
     }
 
     /* ---- BILLING COUNTER POS: 2-TAB MOBILE SWITCHER + FLOATING CART BAR ---- */
@@ -336,12 +517,7 @@ html, body {
         display: grid !important;
         grid-template-columns: 1fr 1fr !important;
         gap: 6px !important;
-        position: sticky !important;
-        top: 0 !important;
-        z-index: 880 !important;
-        background: #F8FAFC !important;
-        padding: 8px 10px !important;
-        border-bottom: 1px solid #E2E8F0 !important;
+        margin-bottom: 8px !important;
     }
     .agm-mob-pos-tab {
         height: 42px !important;
@@ -358,9 +534,9 @@ html, body {
         cursor: pointer;
     }
     .agm-mob-pos-tab.active {
-        background: #0F172A !important;
+        background: #0A0A0A !important;
         color: #FFFFFF !important;
-        border-color: #0F172A !important;
+        border-color: #0A0A0A !important;
     }
     .agm-mob-pos-badge {
         background: #EF4444;
@@ -371,11 +547,11 @@ html, body {
         font-weight: 800;
     }
 
-    /* Hide inactive POS pane on mobile when switcher is active */
+    /* Hide inactive POS pane on phones */
     body.mob-pos-mode-catalog .pos-col-checkout { display: none !important; }
     body.mob-pos-mode-checkout .pos-col-catalog { display: none !important; }
 
-    /* Sticky Floating Bottom Checkout Bar (shown in Catalog mode when cart > 0) */
+    /* Sticky Floating Bottom Checkout Bar */
     .agm-mob-pos-fab {
         display: flex !important;
         position: fixed !important;
@@ -383,7 +559,7 @@ html, body {
         right: 10px !important;
         bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
         z-index: 970 !important;
-        background: #0F172A !important;
+        background: #0A0A0A !important;
         color: #FFFFFF !important;
         border-radius: 14px !important;
         padding: 12px 16px !important;
@@ -396,20 +572,36 @@ html, body {
     }
     body.mob-pos-mode-checkout .agm-mob-pos-fab { display: none !important; }
 
-    /* POS Product Grid: crisp 2-col touch cards */
-    #pos-product-grid, .pos-grid {
+    /* POS Product Grid: crisp 2-col touch cards (overrides desktop !important minmax(195px)) */
+    #pos-product-grid, .pos-grid, .pos-items-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px !important;
     }
 
-    /* ---- iOS SAFARI ANTI-ZOOM & TOUCH TARGETS ---- */
+    /* iOS Safari Anti-Zoom + Touch Ergonomics */
     input, select, textarea {
         font-size: 16px !important;
-        min-height: 42px;
+        min-height: 40px;
+        max-width: 100%;
     }
     .btn {
-        min-height: 42px;
+        min-height: 38px;
         white-space: nowrap;
+    }
+
+    /* Toast host positioned cleanly above mobile bottom bar */
+    #agm-toast-host {
+        left: 10px !important;
+        right: 10px !important;
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+        max-width: none !important;
+    }
+    #agm-bill-complete-popup {
+        left: 10px !important;
+        right: 10px !important;
+        width: auto !important;
+        max-width: none !important;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     /* ---- NATIVE BOTTOM-SHEET MODALS ---- */
@@ -424,34 +616,33 @@ html, body {
         max-height: 90dvh !important;
         margin: 0 !important;
         border-radius: 18px 18px 0 0 !important;
-        padding: 16px 14px calc(20px + env(safe-area-inset-bottom, 0px)) 14px !important;
+        padding: 14px 12px calc(20px + env(safe-area-inset-bottom, 0px)) 12px !important;
         overflow-y: auto !important;
+        overflow-x: hidden !important;
         -webkit-overflow-scrolling: touch;
+    }
+    .pin-card {
+        width: min(92vw, 360px) !important;
+        padding: 22px 16px !important;
     }
 }
 
 /* ============================================================================
-   4. SMALL PHONES (<= 480px)
+   5. SMALL PHONES (<= 480px)
    ============================================================================ */
 @media (max-width: 480px) {
-    .form-grid-2, .form-grid-3, .grid-2, .grid-3,
-    #view-finance .card [style*="grid-template-columns"],
-    .modal-box [style*="grid-template-columns"],
-    #pos-split-row {
-        grid-template-columns: 1fr !important;
-    }
-    /* POS 3-button checkout row: full-width primary Complete Bill CTA */
-    .workspace [style*="grid-template-columns:1fr 1fr 1.15fr"] {
+    /* Checkout 3-button row: Preview + PDF on row 1, full-width WhatsApp/Primary CTA */
+    .dmart-right-dock [style*="grid-template-columns:1fr 1fr 1.15fr"] {
         grid-template-columns: 1fr 1fr !important;
         gap: 6px !important;
     }
-    .workspace [style*="grid-template-columns:1fr 1fr 1.15fr"] > :last-child {
+    .dmart-right-dock [style*="grid-template-columns:1fr 1fr 1.15fr"] > :last-child {
         grid-column: 1 / -1 !important;
-        min-height: 48px !important;
-        font-size: 15px !important;
+        min-height: 44px !important;
+        font-size: 14px !important;
     }
-    .pin-card {
-        width: min(94vw, 360px) !important;
-        padding: 20px 16px !important;
+    .dmart-search-bar .btn-dark {
+        flex: 1 1 100% !important;
+        justify-content: center !important;
     }
 }
